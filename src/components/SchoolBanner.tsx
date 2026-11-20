@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -61,8 +61,10 @@ export function SchoolBanner({ schoolId, editable }: { schoolId: string; editabl
     <>
       {src && (
         <div aria-hidden
-          className="pointer-events-none absolute inset-y-0 right-0 left-[30%] md:left-[38%]
-            [mask-image:linear-gradient(to_left,black_45%,transparent)] [-webkit-mask-image:linear-gradient(to_left,black_45%,transparent)]">
+          className="pointer-events-none absolute inset-y-0 right-0 left-[25%] md:left-[30%]
+            [mask-image:var(--fondu-banniere)] [-webkit-mask-image:var(--fondu-banniere)]"
+          // Fondu long et adouci : opaque seulement sur le dernier quart, puis s'efface progressivement.
+          style={{ "--fondu-banniere": "linear-gradient(to left, black 0%, black 20%, rgba(0,0,0,.75) 40%, rgba(0,0,0,.45) 58%, rgba(0,0,0,.2) 75%, rgba(0,0,0,.06) 88%, transparent 100%)" } as CSSProperties}>
           <img src={src} alt="" className="h-full w-full object-cover" loading="lazy" />
         </div>
       )}
