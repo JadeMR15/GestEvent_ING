@@ -61,10 +61,10 @@ export function SchoolBanner({ schoolId, editable }: { schoolId: string; editabl
     <>
       {src && (
         <div aria-hidden
-          className="pointer-events-none absolute inset-y-0 right-0 left-[25%] md:left-[30%]
+          className="pointer-events-none absolute inset-y-0 right-0 left-[15%] md:left-[22%]
             [mask-image:var(--fondu-banniere)] [-webkit-mask-image:var(--fondu-banniere)]"
           // Fondu long et adouci : opaque seulement sur le dernier quart, puis s'efface progressivement.
-          style={{ "--fondu-banniere": "linear-gradient(to left, black 0%, black 20%, rgba(0,0,0,.75) 40%, rgba(0,0,0,.45) 58%, rgba(0,0,0,.2) 75%, rgba(0,0,0,.06) 88%, transparent 100%)" } as CSSProperties}>
+          style={{ "--fondu-banniere": "linear-gradient(to left, black 0%, rgba(0,0,0,.85) 12%, rgba(0,0,0,.6) 30%, rgba(0,0,0,.35) 48%, rgba(0,0,0,.16) 65%, rgba(0,0,0,.05) 82%, transparent 100%)" } as CSSProperties}>
           <img src={src} alt="" className="h-full w-full object-cover" loading="lazy" />
         </div>
       )}
