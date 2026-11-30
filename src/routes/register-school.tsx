@@ -3,6 +3,7 @@ import { SITE_URL } from "@/lib/site";
 import { useState } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { trackEvent } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -72,6 +73,7 @@ function RegisterSchoolPage() {
       toast.error("Inscription impossible : cette école est peut-être déjà inscrite, ou un domaine est refusé.");
       return;
     }
+    trackEvent("sign_up", { method: "email", account_type: "school_admin" });
     setPassword("");
     setPasswordConfirm("");
     toast.success("Demande envoyée ! Confirme ton email, puis l'équipe Plav' validera ton école.");

@@ -4,6 +4,7 @@ import { Cocotte, type CocotteState } from "@/components/mascot/Cocotte";
 import "@/components/nav/app-shell.css";
 import { Html5Qrcode } from "html5-qrcode";
 import { supabase } from "@/integrations/supabase/client";
+import { trackEvent } from "@/lib/analytics";
 import { ProtectedLayout } from "@/components/ProtectedLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -136,11 +137,18 @@ function ScannerPage() {
     if (!navigator.onLine) return;
     const { data: regs } = await supabase
       .from("registrations")
-      .select("id, user_id, event_id, status, qr_code, attended_at, events(title)")
+      .select("id, user_id, event_id, status, qr_code, attended_at, events(title, starts_at)")
       .eq("status", "registered");
 
     if (!regs) return;
-    const ids = [...new Set(regs.map((r) => r.user_id))];
+    // RGPD : on ne garde sur l'appareil que les événements en cours ou à venir
+    // (commencés il y a moins de 24 h) ; les participants des soirées passées sont effacés.
+    const limite = Date.now() - 24 * 60 * 60 * 1000;
+    const recentes = regs.filter((r) => {
+      const debut = (r.events as any)?.starts_at;
+      return !debut || new Date(debut).getTime() >= limite;
+    });
+    const ids = [...new Set(recentes.map((r) => r.user_id))];
     let profMap: Record<string, string> = {};
     if (ids.length) {
       const { data: profs } = await supabase.from("profiles").select("id,full_name").in("id", ids);
@@ -148,7 +156,7 @@ function ScannerPage() {
     }
 
     const cache: Record<string, CachedReg> = {};
-    for (const r of regs) {
+    for (const r of recentes) {
       cache[r.qr_code] = {
         id: r.id,
         user_id: r.user_id,
@@ -213,6 +221,7 @@ function ScannerPage() {
       localStorage.setItem(OFFLINE_KEY, JSON.stringify(offline));
       setPendingSync(offline.length);
       flash("success");
+      trackEvent("ticket_scan", { scanner: "organizer", mode: "offline" });
       toast.success(`Entrée validée (hors-ligne) : ${cached.full_name}`);
       return;
     }
@@ -236,6 +245,7 @@ function ScannerPage() {
     const now = new Date().toISOString();
     await supabase.from("registrations").update({ status: "attended", attended_at: now }).eq("id", reg.id);
     flash("success");
+    trackEvent("ticket_scan", { scanner: "organizer", mode: "online", event_id: reg.event_id });
     toast.success(`✓ Entrée validée : ${name}`);
     if (cached) { cached.attended = true; cache[trimmed] = cached; localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); }
 

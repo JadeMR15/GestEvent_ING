@@ -5,7 +5,7 @@
    ========================================================================== */
 
 /* ESSAI design-tests : Inter Tight (tout le texte) + Fredoka (mots mis en avant) — remplacent Nunito / Nunito Sans */
-@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Fredoka:wght@600;700&display=swap");
+/* Polices hébergées sur Plav' (public/fonts/plav-fonts.css, chargé dans <head>) : plus aucune requête vers Google Fonts (RGPD). */
 
 :root {
   /* ---- Bordeaux : couleur de marque (600 = couleur du logo) ---- */

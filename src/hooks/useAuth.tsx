@@ -33,7 +33,7 @@ interface AuthContextValue {
   schoolId: string | null;
   associationId: string | null;
   membershipStatus: MembershipStatus;
-  // Peut s'inscrire aux événements non privés : étudiant vérifié, ou non étudiant.
+  // (Plus utilisé pour les inscriptions : les événements non privés sont ouverts à tous les comptes.)
   canRegister: boolean;
   loading: boolean;
   signOut: () => Promise<void>;
@@ -178,6 +178,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Avant de se déconnecter : cet appareil ne reçoit plus les notifications de ce compte.
     await removePushSubscription();
     await supabase.auth.signOut();
+    // RGPD : la liste des participants gardée pour le scan hors ligne ne reste pas sur l'appareil.
+    // (Les scans hors ligne pas encore envoyés, sans nom ni email, sont conservés.)
+    try { localStorage.removeItem("gestevent_qr_cache"); } catch { /* stockage indisponible */ }
     setRole(null);
   }
 

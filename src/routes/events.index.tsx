@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { EmptyState } from "@/components/EmptyState";
-import { useEffect, useState, useMemo, lazy, Suspense } from "react";
+import { useEffect, useState, useMemo, useRef, lazy, Suspense } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchTakenCounts, takenOf } from "@/lib/event-taken";
 import { useLikes } from "@/lib/likes";
 import { EventMosaic, EventMosaicSkeleton } from "@/components/events/EventMosaic";
+import { EventPagination, usePagedEvents } from "@/components/events/EventPagination";
 import { Capsule } from "@/components/events/FilterCapsule";
 import { ProtectedLayout } from "@/components/ProtectedLayout";
 import { Card } from "@/components/ui/card";
@@ -115,6 +116,9 @@ function EventList() {
       default: return arr;
     }
   }, [filtered, sortBy]);
+  // Pagination de la vue liste : 12 par page, retour à la page 1 quand filtres ou tri changent.
+  const { page, pageCount, pageItems, setPage } = usePagedEvents(sorted);
+  const listTopRef = useRef<HTMLDivElement>(null);
 
   const isOrga = role === "organizer" || role === "admin";
   const advancedCount = (cityFilter !== "all" ? 1 : 0) + (schoolFilter !== "all" ? 1 : 0) + (sortBy !== "date_asc" ? 1 : 0);
@@ -308,9 +312,11 @@ function EventList() {
           )}
         </div>
       ) : (
-        /* ── Vue liste : mosaïque ── */
+        /* ── Vue liste : mosaïque, paginée ── */
+        <div ref={listTopRef}>
         <EventMosaic
-          events={sorted}
+          events={pageItems}
+          hideFeaturedLabel={page > 1}
           likes={likes}
           placeOf={(e) => e.city ? `${e.city}${e.location ? ` — ${e.location}` : ""}` : e.location || "En ligne"}
           renderBadges={(e) => {
@@ -338,6 +344,8 @@ function EventList() {
             </>
           ) : null}
         />
+        <EventPagination page={page} pageCount={pageCount} onChange={setPage} scrollTarget={listTopRef} />
+        </div>
       )}
     </div>
   );

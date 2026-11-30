@@ -107,10 +107,10 @@ export function AssociationLogoEditor({ associationId, name, path, onChange, fal
   return (
     <div className={`flex shrink-0 flex-col items-center gap-1.5 ${className}`}>
       <button type="button" onClick={() => input.current?.click()} disabled={busy}
-        className="group relative rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="group relative rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         aria-label={path ? "Changer le logo" : "Ajouter un logo"}>
         <Monogram name={name} src={associationImage(path, fallbackSrc)} size={size} />
-        <span className="absolute inset-0 flex items-center justify-center rounded-2xl bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100">
+        <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100">
           {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Camera className="h-5 w-5" />}
         </span>
       </button>

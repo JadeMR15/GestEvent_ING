@@ -71,7 +71,7 @@ export function SchoolMembershipCard() {
     if (!user) return;
     const { error } = await db.from("profiles").update({ is_student: value }).eq("id", user.id);
     if (error) { toast.error("Impossible d'enregistrer."); return; }
-    toast.success(value ? "Statut étudiant activé : envoie ton justificatif pour t'inscrire." : "Tu es indiqué(e) comme non étudiant(e).");
+    toast.success(value ? "Statut étudiant activé : confirme ton email d'école pour accéder aux événements privés de ton école." : "Tu es indiqué(e) comme non étudiant(e).");
     refreshProfile();
   }
 
@@ -82,7 +82,7 @@ export function SchoolMembershipCard() {
       toast.error("Nom de l'association trop court."); return;
     }
     if (verificationStatus === "verified" && pickSchool !== schoolId) {
-      if (!confirm("Changer d'école annule la vérification de ton compte : il faudra renvoyer un justificatif. Continuer ?")) return;
+      if (!confirm("Changer d'école annule la vérification de ton compte : il faudra confirmer à nouveau ton email d'école. Continuer ?")) return;
     }
     setSaving(true);
     const { error } = await db.rpc("join_school", {
@@ -122,7 +122,7 @@ export function SchoolMembershipCard() {
             <div>
               <p className="text-sm font-medium">Je suis étudiant(e)</p>
               <p className="text-xs text-muted-foreground">
-                Non étudiant : pas de justificatif, mais pas d'accès aux événements réservés à une école.
+                Non étudiant : pas de vérification, mais pas d'accès aux événements réservés à une école.
               </p>
             </div>
             <Switch checked={isStudent} onCheckedChange={toggleStudent} />

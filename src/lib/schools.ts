@@ -92,6 +92,7 @@ export function schoolErrorMessage(message: string | undefined | null): string {
     ["association_locked", "Ton association a été validée par ton école : contacte-la pour en changer."],
     ["association_inactive", "Ton association doit d'abord être validée par l'école."],
     ["association_required", "Choisis ton association dans Paramètres."],
+    ["school_required", "Rattache-toi à ton école dans Paramètres."],
     ["association_not_found", "Association introuvable."],
     ["school_not_found", "École introuvable ou pas encore validée."],
     ["school_email_domain_mismatch", "L'email doit être sur un des domaines déclarés pour l'école."],
@@ -102,7 +103,7 @@ export function schoolErrorMessage(message: string | undefined | null): string {
     ["not_pending", "Cet événement a déjà été traité."],
     ["event_not_available", "Cet événement n'est pas encore publié."],
     ["event_private", "Événement réservé aux étudiants vérifiés de l'école."],
-    ["account_not_verified", "Vérifie ton compte étudiant pour t'inscrire."],
+    ["account_not_verified", "Vérifie ton compte étudiant pour t'inscrire à cet événement privé."],
     ["forbidden", "Action non autorisée."],
     ["duplicate key", "Ce nom est déjà utilisé."],
   ];

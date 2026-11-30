@@ -212,9 +212,21 @@ function AnalyticsPage() {
   });
   const genderData = Object.entries(genderGroups).map(([name, value]) => ({ name, value }));
 
-  const schoolGroups: Record<string, number> = {};
-  attendeeProfiles.forEach((p) => { if (p.school) schoolGroups[p.school] = (schoolGroups[p.school] ?? 0) + 1; });
-  const schoolData = Object.entries(schoolGroups).sort(([, a], [, b]) => b - a).slice(0, 10).map(([name, value]) => ({ name, value }));
+  // Regroupe les écoles saisies à la main sans tenir compte des majuscules, accents et espaces
+  // (« ESME », « Esme », « esme  » = une seule barre). Le nom affiché est l'orthographe la plus fréquente.
+  const schoolKey = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  const schoolGroups: Record<string, { value: number; spellings: Record<string, number> }> = {};
+  attendeeProfiles.forEach((p) => {
+    const raw = (p.school ?? "").trim().replace(/\s+/g, " ");
+    if (!raw) return;
+    const g = (schoolGroups[schoolKey(raw)] ??= { value: 0, spellings: {} });
+    g.value++;
+    g.spellings[raw] = (g.spellings[raw] ?? 0) + 1;
+  });
+  const schoolData = Object.values(schoolGroups)
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 10)
+    .map((g) => ({ name: Object.entries(g.spellings).sort(([, a], [, b]) => b - a)[0][0], value: g.value }));
 
   const hasDemoData = ageData.some((d) => d.name !== "N/A") || genderData.length > 0 || schoolData.length > 0;
 

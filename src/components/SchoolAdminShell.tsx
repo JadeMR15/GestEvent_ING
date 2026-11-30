@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/hooks/useAuth";
 import { db, type School } from "@/lib/schools";
 import { avatarUrl } from "@/lib/avatar";
+import { SchoolBanner } from "@/components/SchoolBanner";
 import { badgeFor, refreshNotifications, useNotifications } from "@/lib/notifications";
 
 /** École administrée par l'utilisateur connecté. */
@@ -57,11 +58,12 @@ const MONOGRAM_COLORS = [
 
 /** fill : l'image remplit toute la pastille (logos recadrés, pastilles rondes) ; sinon logo entier sur fond blanc. */
 export function Monogram({ name, src, size = "md", className = "", fill = false }: { name: string; src?: string | null; size?: "md" | "lg"; className?: string; fill?: boolean }) {
-  const dims = size === "lg" ? "h-20 w-20 rounded-2xl text-3xl md:h-24 md:w-24" : "h-12 w-12 rounded-xl text-base";
+  // Pastille ronde partout (comme une photo de profil) ; l'image remplit le cercle.
+  const dims = size === "lg" ? "h-20 w-20 rounded-full text-3xl md:h-24 md:w-24" : "h-12 w-12 rounded-full text-base";
   if (src) {
     return (
-      <div className={`flex shrink-0 items-center justify-center overflow-hidden bg-blanc ${fill ? "" : "border border-bordure p-1.5"} ${dims} ${className}`}>
-        <img src={src} alt={`Logo ${name}`} className={`h-full w-full ${fill ? "object-cover" : "object-contain"}`} loading="lazy" />
+      <div className={`flex shrink-0 items-center justify-center overflow-hidden bg-blanc ${fill ? "" : "border border-bordure"} ${dims} ${className}`}>
+        <img src={src} alt={`Logo ${name}`} className="h-full w-full object-cover" loading="lazy" />
       </div>
     );
   }
@@ -127,11 +129,13 @@ export function SchoolAdminShell({ title, subtitle, actions, children }: ShellPr
     <div className="mx-auto max-w-6xl space-y-6 max-md:pb-20">
       <header className="overflow-hidden rounded-2xl border bg-card shadow-sm">
         <div className="h-1.5 bg-gradient-to-r from-jaune-200 via-jaune-300 to-bordeaux-600" />
-        <div className="flex items-center gap-4 p-5 md:gap-6 md:p-8">
+        <div className="relative flex items-center gap-4 p-5 max-sm:pb-14 md:gap-6 md:p-8">
+          {/* Bannière de l'école : à droite, fondue vers la gauche jusqu'au nom. */}
+          <SchoolBanner schoolId={school.id} editable={role === "school_admin" || role === "admin"} />
           {/* Logo de l'école = photo de profil du compte école (Paramètres). */}
           <Monogram name={school.name} src={role === "school_admin" ? avatarUrl(avatarPath) : null} size="lg"
-            className="max-md:h-14 max-md:w-14 max-md:text-xl" />
-          <div className="min-w-0">
+            className="relative z-10 max-md:h-14 max-md:w-14 max-md:text-xl" />
+          <div className="relative z-10 min-w-0">
             <p className="t-surtitre text-gris-chaud">Espace administration</p>
             <h1 className="truncate font-display text-3xl font-bold leading-tight text-primary md:text-5xl">{school.name}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">

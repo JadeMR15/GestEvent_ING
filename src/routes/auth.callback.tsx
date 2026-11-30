@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { postLoginTarget } from "@/lib/oauth";
+import { trackOAuthSignIn } from "@/lib/analytics";
 
 // Retour de Google / Apple sur le site : Supabase lit les jetons dans l'URL tout seul.
 export const Route = createFileRoute("/auth/callback")({
@@ -24,6 +25,7 @@ function AuthCallback() {
         navigate({ to: "/login" });
         return;
       }
+      trackOAuthSignIn(data.session.user);
       toast.success("Bienvenue !");
       navigate({ to: (await postLoginTarget(data.session.user.id)) as any });
     });

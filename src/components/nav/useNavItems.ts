@@ -53,7 +53,7 @@ export function useNavItems() {
     { title: "Mes billets", url: "/my-tickets", icon: Ticket, roles: ["participant"], mainFor: ["participant"] },
     { title: "Listes d'attente", url: "/waitlist", icon: Hourglass, roles: ["participant"], mainFor: ["participant"] },
     ...(!isVerified
-      ? [{ title: "Vérifier mon compte", url: "/verification", icon: ShieldCheck, roles: ["organizer", "participant"] as AppRole[], mainFor: ["organizer", "participant"] as AppRole[] }]
+      ? [{ title: "Vérifier mon compte", url: "/verification", icon: ShieldCheck, roles: ["participant"] as AppRole[], mainFor: ["participant"] as AppRole[] }]
       : []),
     { title: "Messages école", url: "/messages", icon: MessageSquare, roles: ["organizer"], mainFor: ["organizer"] },
     { title: "Espace école", url: "/school-admin", icon: Building2, roles: ["school_admin"], mainFor: ["school_admin"] },

@@ -12,7 +12,7 @@ export const Route = createFileRoute("/confidentialite")({
 // valider par le DPO de l'école ou un juriste ; les passages [ … ] sont à compléter.
 const TRAITEMENTS: [string, string, string, string][] = [
   ["Ton compte", "Nom, prénom, email, mot de passe chiffré, école, date de naissance, genre (facultatif), photo (associations et écoles), identifiant Google ou Apple", "Exécution du contrat (CGU)", "Tant que le compte est actif ; supprimé après 3 ans d'inactivité, avec un email de prévenance"],
-  ["Vérification du statut étudiant", "Email d'école, justificatif (certificat de scolarité ou carte étudiante), résultat, date, motif de refus", "Exécution du contrat (service réservé aux étudiants)", "Justificatif supprimé dès la décision ; résultat conservé tant que le compte existe"],
+  ["Vérification du statut étudiant", "Email d'école, résultat, date, motif de refus", "Exécution du contrat (service réservé aux étudiants)", "Résultat conservé tant que le compte existe"],
   ["Billets et inscriptions", "Identité du participant, tarif, places, amis inscrits, statut, document demandé par l'organisateur", "Exécution du contrat", "12 mois après l'événement, puis anonymisation pour les statistiques"],
   ["Liste d'attente", "Position, date d'inscription, offres envoyées", "Exécution du contrat", "Supprimée à la fin de l'événement"],
   ["Contrôle d'accès le jour J", "QR code, heure d'entrée, personne qui scanne, photo affichée au scan", "Intérêt légitime (sécurité de l'événement)", "6 mois après l'événement"],
@@ -24,6 +24,7 @@ const TRAITEMENTS: [string, string, string, string][] = [
   ["Espace école et messagerie", "Membres, décisions de validation, messages école-association", "Exécution du contrat avec l'école", "Durée du contrat avec l'école ; messages : 3 ans"],
   ["Modération et sécurité", "Blocages et leur motif, changements de rôle, journaux de connexion", "Intérêt légitime", "Journaux : 1 an ; blocages : durée du blocage + 1 an"],
   ["Support", "Coordonnées, contenu des échanges", "Intérêt légitime", "3 ans après le dernier contact"],
+  ["Mesure d'audience (Google Analytics)", "Pages vues, actions clés (inscription, création d'événement, réservation, scan), identifiant aléatoire du navigateur, type d'appareil, ville approximative", "Consentement (bandeau cookies), retirable à tout moment", "Cookies : 13 mois maximum ; données dans Google Analytics : 14 mois maximum ; choix redemandé tous les 6 mois"],
 ];
 
 const SOUS_TRAITANTS: [string, string, string][] = [
@@ -33,6 +34,7 @@ const SOUS_TRAITANTS: [string, string, string][] = [
   ["Google, Apple", "Connexion avec un compte Google ou Apple (si tu la choisis)", "Responsables indépendants, selon leurs propres politiques"],
   ["OpenStreetMap", "Fonds de la carte des événements", "Ton adresse IP est transmise au serveur de cartes quand la carte s'affiche"],
   ["YouTube, Vimeo", "Vidéos ajoutées par les organisateurs", "Responsables indépendants, selon leurs propres politiques"],
+  ["Google (Google Analytics 4)", "Mesure d'audience, uniquement si tu l'acceptes", "Certifié Data Privacy Framework ; publicité et ciblage désactivés ; aucun nom, email ni téléphone transmis"],
 ];
 
 function ConfidentialitePage() {
@@ -40,7 +42,7 @@ function ConfidentialitePage() {
   return (
     <PublicPage
       title="Politique de confidentialité"
-      updated="24 novembre 2026"
+      updated="30 novembre 2026"
       intro={<p>Cette page explique quelles données Plav' utilise, pourquoi, combien de temps, et comment exercer tes droits.</p>}
     >
       <LegalSection title="Qui est responsable de tes données">
@@ -79,12 +81,13 @@ function ConfidentialitePage() {
         <p>Les pièces comptables liées aux paiements sont conservées 10 ans (obligation légale).</p>
       </LegalSection>
 
-      <LegalSection title="Justificatifs étudiants">
+      <LegalSection title="Vérification étudiante">
         <ul className="list-disc space-y-1 pl-5">
-          <li>Nous demandons un certificat de scolarité ou une carte étudiante, jamais une pièce d'identité.</li>
-          <li>Masque les informations inutiles (numéro de sécurité sociale, adresse) avant l'envoi.</li>
-          <li>Le document est stocké dans un espace privé et <strong>supprimé dès la décision</strong> ; seul le résultat est gardé.</li>
-          <li>La vérification automatique est relue par une personne en cas de doute, et chaque refus est expliqué.</li>
+          <li>
+            Ton statut étudiant est vérifié uniquement par ton <strong>adresse email d'école</strong> : nous ne demandons ni
+            certificat de scolarité, ni carte étudiante, ni pièce d'identité.
+          </li>
+          <li>Les justificatifs envoyés avant ce changement sont <strong>supprimés dès la décision</strong> ; seul le résultat est gardé.</li>
         </ul>
       </LegalSection>
 
@@ -146,16 +149,18 @@ function ConfidentialitePage() {
       <LegalSection title="Sécurité">
         <p>
           Les échanges sont chiffrés (HTTPS), les mots de passe ne sont jamais stockés en clair, chaque rôle (étudiant,
-          organisateur, école, équipe Plav') n'accède qu'aux données nécessaires, et les justificatifs sont dans un espace
-          privé avec des liens temporaires. En cas de violation de données, nous prévenons la CNIL sous 72 heures et, si le
+          organisateur, école, équipe Plav') n'accède qu'aux données nécessaires. En cas de violation de données, nous prévenons la CNIL sous 72 heures et, si le
           risque est élevé, les personnes concernées.
         </p>
       </LegalSection>
 
       <LegalSection title="Cookies">
         <p>
-          Plav' n'utilise que des cookies et un stockage local indispensables au fonctionnement : rester connecté(e),
-          garder ta réservation en cours, sécurité. Ils ne demandent pas ton accord. Aucun outil publicitaire n'est utilisé.
+          Plav' utilise des cookies et un stockage local indispensables au fonctionnement (rester connecté(e), garder ta
+          réservation en cours, sécurité), qui ne demandent pas ton accord. Avec ton accord seulement, Google Analytics
+          mesure l'audience (cookies <code>_ga</code>, 13 mois maximum). Aucun outil publicitaire n'est utilisé. Tu peux
+          changer d'avis à tout moment avec « Gérer mes cookies » en bas de page. Détails dans la{" "}
+          <Link to="/cookies" className="underline">politique de cookies</Link>.
           Les vidéos YouTube ou Vimeo ajoutées par les organisateurs et la carte peuvent contacter leurs serveurs quand elles
           s'affichent.
         </p>
