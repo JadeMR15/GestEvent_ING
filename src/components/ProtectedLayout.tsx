@@ -65,8 +65,8 @@ export function ProtectedLayout({ children, allow }: Props) {
             <ShieldAlert className="h-4 w-4 shrink-0" />
             <span className="flex-1">
               {verificationStatus === "review" || verificationStatus === "pending"
-                ? "Ta vérification est en cours. Tu pourras t'inscrire aux événements dès qu'elle sera validée."
-                : "Compte non vérifié : confirme ton email d'école pour t'inscrire aux événements."}
+                ? "Ta vérification est en cours. Tu auras accès aux événements privés de ton école dès qu'elle sera validée."
+                : "Compte non vérifié : confirme ton email d'école pour accéder aux événements privés de ton école."}
             </span>
             {verificationStatus !== "review" && verificationStatus !== "pending" && (
               <Link to="/verification" className="font-semibold underline">Vérifier mon compte</Link>

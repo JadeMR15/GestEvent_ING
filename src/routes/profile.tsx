@@ -73,7 +73,7 @@ function ProfilePage() {
           {inReview ? <Clock className="h-5 w-5 shrink-0" /> : <ShieldAlert className="h-5 w-5 shrink-0" />}
           <div className="flex-1 text-sm">
             <p className="font-semibold">{inReview ? "Vérification en cours" : "Vérifie ton compte étudiant"}</p>
-            <p className="opacity-80">{inReview ? "Ta vérification est en cours." : "Obligatoire pour t'inscrire aux événements."}</p>
+            <p className="opacity-80">{inReview ? "Ta vérification est en cours." : "Pour accéder aux événements privés de ton école."}</p>
           </div>
           <ChevronRight className="h-4 w-4" />
         </Link>

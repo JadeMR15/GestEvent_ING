@@ -71,7 +71,7 @@ export function SchoolMembershipCard() {
     if (!user) return;
     const { error } = await db.from("profiles").update({ is_student: value }).eq("id", user.id);
     if (error) { toast.error("Impossible d'enregistrer."); return; }
-    toast.success(value ? "Statut étudiant activé : confirme ton email d'école pour t'inscrire." : "Tu es indiqué(e) comme non étudiant(e).");
+    toast.success(value ? "Statut étudiant activé : confirme ton email d'école pour accéder aux événements privés de ton école." : "Tu es indiqué(e) comme non étudiant(e).");
     refreshProfile();
   }
 
