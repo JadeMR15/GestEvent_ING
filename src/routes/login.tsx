@@ -3,6 +3,7 @@ import { SITE_URL } from "@/lib/site";
 import { useState } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { trackEvent } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -73,6 +74,7 @@ function LoginPage() {
       return;
     }
     setUnconfirmed(false);
+    trackEvent("login", { method: "email" });
     const target = await postLoginTarget(data.user.id);
     setLoading(false);
     toast.success("Bienvenue !");

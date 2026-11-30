@@ -2,6 +2,7 @@ import { createFileRoute, useParams } from "@tanstack/react-router";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { Html5Qrcode } from "html5-qrcode";
 import { supabase } from "@/integrations/supabase/client";
+import { trackEvent } from "@/lib/analytics";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -98,6 +99,7 @@ function VolunteerPage() {
     }
 
     flash("success");
+    trackEvent("ticket_scan", { scanner: "volunteer", mode: "online" });
     addHistory(true, result.name ?? "", "✓ Entrée validée");
     toast.success(`Entrée validée : ${result.name}`);
     setStats((prev) => ({ ...prev, attended: prev.attended + 1 }));

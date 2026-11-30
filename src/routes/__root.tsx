@@ -2,6 +2,7 @@ import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/r
 import { AuthProvider } from "@/hooks/useAuth";
 import { Toaster } from "@/components/ui/sonner";
 import { PlavIntro } from "@/components/PlavIntro";
+import { CookieBanner } from "@/components/CookieBanner";
 
 import appCss from "../styles.css?url";
 
@@ -68,6 +69,8 @@ function RootComponent() {
       <Outlet />
       <Toaster />
       <PlavIntro />
+      {/* Consentement cookies + Google Analytics (pages vues) */}
+      <CookieBanner />
     </AuthProvider>
   );
 }

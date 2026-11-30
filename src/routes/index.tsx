@@ -28,6 +28,7 @@ import { RevealTitle } from "@/components/mascot/RevealTitle";
 import { Plongeoir } from "@/components/mascot/Plongeoir";
 import { EventMosaic, EventMosaicSkeleton } from "@/components/events/EventMosaic";
 import { EventPagination, usePagedEvents } from "@/components/events/EventPagination";
+import { ManageCookiesButton } from "@/components/ManageCookiesButton";
 import { FilterCapsule, useStuck, type DateFilter, type PriceFilter, type StatusFilter } from "@/components/events/FilterCapsule";
 import { LandingSky } from "@/components/landing/LandingSky";
 import "@/components/landing/landing.css";
@@ -402,6 +403,7 @@ function Landing() {
               {LEGAL_LINKS.map((l) => (
                 <Link key={l.to} to={l.to} className="hover:text-bordeaux-800 transition-colors">{l.label}</Link>
               ))}
+              <ManageCookiesButton className="hover:text-bordeaux-800" />
             </nav>
           </div>
           </div>
