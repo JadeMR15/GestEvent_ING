@@ -82,6 +82,16 @@ serve(async (req) => {
         };
         return json({ error: messages[data?.error] ?? "Confirmation impossible." }, 400);
       }
+      // RGPD : le statut est vérifié, un justificatif envoyé avant n'a plus d'utilité.
+      // consume_school_email_token vide student_doc_path ; on supprime aussi le fichier.
+      if (data.user_id) {
+        const { data: docs } = await admin.storage.from("student-documents").list(data.user_id, { limit: 100 });
+        if (docs?.length) {
+          await admin.storage.from("student-documents")
+            .remove(docs.map((d) => `${data.user_id}/${d.name}`))
+            .catch(() => {});
+        }
+      }
       return json({ ok: true, school: data.school });
     }
 

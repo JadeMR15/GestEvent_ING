@@ -10,7 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { fetchTakenCounts, takenOf } from "@/lib/event-taken";
 import { useLikes } from "@/lib/likes";
 import { APP_DOWNLOAD_URL, CONTACT_EMAIL, LEGAL_LINKS } from "@/lib/contact";
-import { Calendar, QrCode, Users, ArrowRight, ArrowUpRight, Timer, TrendingUp, Shield, Zap, Mail, Lock, Instagram, Facebook, Youtube, Search, MousePointerClick, Ticket, ScanLine, List as ListIcon, Map as MapIcon } from "lucide-react";
+import { Calendar, QrCode, Users, ArrowRight, ArrowUpRight, Timer, TrendingUp, Shield, Zap, Mail, Lock, Instagram, Search, MousePointerClick, Ticket, ScanLine, List as ListIcon, Map as MapIcon } from "lucide-react";
 import { isThisWeek, isThisMonth, isToday, addDays, startOfDay, endOfDay } from "date-fns";
 import { isPastEvent } from "@/lib/event-dates";
 import { Capacitor } from "@capacitor/core";
@@ -27,6 +27,8 @@ import { DanceScene } from "@/components/mascot/DanceScene";
 import { RevealTitle } from "@/components/mascot/RevealTitle";
 import { Plongeoir } from "@/components/mascot/Plongeoir";
 import { EventMosaic, EventMosaicSkeleton } from "@/components/events/EventMosaic";
+import { EventPagination, usePagedEvents } from "@/components/events/EventPagination";
+import { ManageCookiesButton } from "@/components/ManageCookiesButton";
 import { FilterCapsule, useStuck, type DateFilter, type PriceFilter, type StatusFilter } from "@/components/events/FilterCapsule";
 import { LandingSky } from "@/components/landing/LandingSky";
 import "@/components/landing/landing.css";
@@ -389,19 +391,8 @@ function Landing() {
                 <Mail className="h-4 w-4" /><span>{CONTACT_EMAIL}</span>
               </a>
               <div className="flex items-center gap-3">
-                <a href="https://instagram.com/plav_app" target="_blank" rel="noopener noreferrer" className="text-encre hover:text-bordeaux-800 transition-colors" aria-label="Instagram">
+                <a href="https://instagram.com/plav.events" target="_blank" rel="noopener noreferrer" className="text-encre hover:text-bordeaux-800 transition-colors" aria-label="Instagram">
                   <Instagram className="h-5 w-5" />
-                </a>
-                <a href="https://facebook.com/plav.app" target="_blank" rel="noopener noreferrer" className="text-encre hover:text-bordeaux-800 transition-colors" aria-label="Facebook">
-                  <Facebook className="h-5 w-5" />
-                </a>
-                <a href="https://youtube.com/@plav_app" target="_blank" rel="noopener noreferrer" className="text-encre hover:text-bordeaux-800 transition-colors" aria-label="YouTube">
-                  <Youtube className="h-5 w-5" />
-                </a>
-                <a href="https://tiktok.com/@plav_app" target="_blank" rel="noopener noreferrer" className="text-encre hover:text-bordeaux-800 transition-colors" aria-label="TikTok">
-                  <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.78a4.85 4.85 0 0 1-1.01-.09z"/>
-                  </svg>
                 </a>
               </div>
             </div>
@@ -412,6 +403,7 @@ function Landing() {
               {LEGAL_LINKS.map((l) => (
                 <Link key={l.to} to={l.to} className="hover:text-bordeaux-800 transition-colors">{l.label}</Link>
               ))}
+              <ManageCookiesButton className="hover:text-bordeaux-800" />
             </nav>
           </div>
           </div>
@@ -661,11 +653,16 @@ function StackedHowItWorks() {
   );
 }
 
-function EventGrid({ events }: { events: any[]; muted?: boolean; user: any }) {
+function EventGrid({ events: allEvents }: { events: any[]; muted?: boolean; user: any }) {
+  // Pagination : 12 événements par page, retour à la page 1 quand la recherche ou les filtres changent.
+  const { page, pageCount, pageItems: events, setPage } = usePagedEvents(allEvents);
+  const topRef = useRef<HTMLDivElement>(null);
   const likes = useLikes(useMemo(() => events.map((e) => e.id), [events]));
   return (
+    <div ref={topRef}>
     <EventMosaic
       events={events}
+      hideFeaturedLabel={page > 1}
       likes={likes}
       showUnlimited
       placeOf={(e) => e.location || "En ligne"}
@@ -683,5 +680,7 @@ function EventGrid({ events }: { events: any[]; muted?: boolean; user: any }) {
         );
       }}
     />
+    <EventPagination page={page} pageCount={pageCount} onChange={setPage} scrollTarget={topRef} />
+    </div>
   );
 }

@@ -24,4 +24,5 @@ export const LEGAL_LINKS = [
   { to: "/mentions-legales", label: "Mentions légales" },
   { to: "/cgu", label: "CGU" },
   { to: "/confidentialite", label: "Confidentialité" },
+  { to: "/cookies", label: "Politique de cookies" },
 ] as const;

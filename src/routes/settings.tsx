@@ -120,7 +120,7 @@ function SettingsPage() {
     if (!parsed.data.school && schoolNeeded) { toast.error("École requise."); return; }
     if (identityChanged && verificationStatus === "verified" && role !== "admin") {
       const ok = confirm(
-        "Ton nom ou ton école change : ton compte devra être vérifié à nouveau avec un justificatif. Continuer ?",
+        "Ton nom ou ton école change : ton compte devra être vérifié à nouveau avec ton email d'école. Continuer ?",
       );
       if (!ok) return;
     }
@@ -336,7 +336,7 @@ function SettingsPage() {
           {identityChanged && verificationStatus === "verified" && role !== "admin" && (
             <div className="flex items-start gap-2 rounded-lg bg-secondary p-3 text-sm text-secondary-foreground">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-              Modifier ton nom ou ton école annule la vérification de ton compte : il faudra renvoyer un justificatif.
+              Modifier ton nom ou ton école annule la vérification de ton compte : il faudra confirmer à nouveau ton email d'école.
             </div>
           )}
 

@@ -2,6 +2,8 @@ import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/r
 import { AuthProvider } from "@/hooks/useAuth";
 import { Toaster } from "@/components/ui/sonner";
 import { PlavIntro } from "@/components/PlavIntro";
+import { CookieBanner } from "@/components/CookieBanner";
+import { DemoNotice } from "@/components/DemoNotice";
 
 import appCss from "../styles.css?url";
 
@@ -38,6 +40,7 @@ export const Route = createRootRoute({
       { name: "description", content: "Organise tes soirées étudiantes, gère les inscriptions et scanne les billets QR." },
     ],
     links: [
+      { rel: "stylesheet", href: "/fonts/plav-fonts.css" },
       { rel: "stylesheet", href: appCss },
       { rel: "icon", type: "image/svg+xml", href: "/plav-icon.svg" },
     ],
@@ -67,6 +70,10 @@ function RootComponent() {
       <Outlet />
       <Toaster />
       <PlavIntro />
+      {/* Consentement cookies + Google Analytics (pages vues) */}
+      <CookieBanner />
+      {/* Site de démonstration : tous les événements sont fictifs */}
+      <DemoNotice />
     </AuthProvider>
   );
 }

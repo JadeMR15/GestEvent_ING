@@ -1,7 +1,8 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, useRef, useEffect } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { trackEvent } from "@/lib/analytics";
 import { compressPhoto } from "@/lib/image-encode";
 import { db, schoolErrorMessage } from "@/lib/schools";
 import { useAuth } from "@/hooks/useAuth";
@@ -73,7 +74,7 @@ const schema = z.object({
 });
 
 function CreateEventPage() {
-  const { user, isVerified, schoolId, associationId, membershipStatus } = useAuth();
+  const { user, schoolId, associationId, membershipStatus } = useAuth();
   // Association de l'organisateur rattaché à une école (null sinon : saisie libre comme avant).
   const [myAssociation, setMyAssociation] = useState<{ name: string; status: string; requires_approval: boolean; schoolName: string } | null>(null);
   useEffect(() => {
@@ -84,7 +85,8 @@ function CreateEventPage() {
       });
   }, [associationId]);
   const linked = !!schoolId;
-  const blockedReason = !linked ? null
+  // Pas de vérification d'email pour les organisateurs : l'école valide l'asso et le rattachement.
+  const blockedReason = !linked ? "Rattache-toi à ton école et à ton association dans Paramètres pour créer un événement."
     : !associationId ? "Choisis ton association dans Paramètres pour créer un événement."
     : membershipStatus !== "approved" ? "Ton école doit d'abord valider ton rattachement (ton email n'est pas sur son domaine)."
     : myAssociation && myAssociation.status !== "active" ? `${myAssociation.name} doit d'abord être validée par ton école.`
@@ -191,9 +193,8 @@ function CreateEventPage() {
     const parsed = schema.safeParse(form);
     if (!parsed.success) { toast.error(parsed.error.issues[0].message); return; }
     if (!user) return;
-    if (!isVerified) {
-      toast.error("Vérifie ton compte étudiant pour créer un événement.");
-      navigate({ to: "/verification" });
+    if (blockedReason) {
+      toast.error(blockedReason);
       return;
     }
 
@@ -234,6 +235,14 @@ function CreateEventPage() {
       toast.error(friendly.startsWith("Une erreur") ? error.message : friendly);
       return;
     }
+
+    // GA4 : création d'un événement (pas de titre ni de lieu, seulement des infos statistiques).
+    trackEvent("create_event", {
+      event_id: data.id,
+      event_status: parsed.data.status,
+      price_type: minPrice > 0 ? "paid" : "free",
+      ticket_types: tickets.length,
+    });
 
     // Mémoriser école/association dans le profil et localStorage (saisie libre, compte non rattaché)
     if (!linked) localStorage.setItem("ge_organizer_identity", JSON.stringify({ school: parsed.data.school, association: parsed.data.association }));
@@ -510,6 +519,12 @@ function CreateEventPage() {
                 </SelectContent>
               </Select>
             </div>
+
+            {!linked && blockedReason && (
+              <p className="text-sm font-medium text-red-700">
+                {blockedReason} <Link to="/settings" className="underline">Paramètres</Link>
+              </p>
+            )}
 
             <Button type="submit" disabled={loading || !!blockedReason} className="w-full bg-gradient-primary shadow-glow">
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

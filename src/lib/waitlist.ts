@@ -43,7 +43,7 @@ const rpc = (name: string, args?: Record<string, unknown>) => (supabase as any).
 const ERRORS: Record<string, string> = {
   event_not_full: "Des places sont disponibles : tu peux réserver directement.",
   already_registered: "Tu as déjà une place pour cet événement.",
-  account_not_verified: "Vérifie ton compte étudiant pour rejoindre la liste d'attente.",
+  account_not_verified: "Vérifie ton compte étudiant pour rejoindre la liste d'attente de cet événement privé.",
   event_started: "L'événement a déjà commencé.",
   event_closed: "Cet événement n'accepte plus d'inscriptions.",
   private_event: "Cet événement est réservé aux membres d'une autre école.",

@@ -31,17 +31,16 @@ function AidePage() {
       <LegalSection title="Mon compte">
         <div className="space-y-3">
           <Question q="Comment vérifier mon compte étudiant ?">
-            <p>Va dans <strong>Vérifier mon compte</strong>. Deux possibilités :</p>
-            <ul className="list-disc space-y-1 pl-5">
-              <li><strong>Ton adresse email d'école</strong> (la plus rapide) : tu reçois un lien, un clic et c'est fait.</li>
-              <li><strong>Un justificatif</strong> : certificat de scolarité ou carte étudiante de cette année. Il est supprimé dès la décision.</li>
-            </ul>
+            <p>
+              Va dans <strong>Vérifier mon compte</strong> et entre <strong>ton adresse email d'école</strong> : tu reçois
+              un lien, un clic et c'est fait.
+            </p>
             <p>La vérification est valable jusqu'au 31 août, puis il faut la refaire.</p>
           </Question>
           <Question q="Mon école n'est pas reconnue, que faire ?">
             <p>
-              Entre quand même ton adresse d'école : une demande d'ajout part à l'équipe Plav'. En attendant, tu peux te
-              vérifier avec un justificatif.
+              Entre quand même ton adresse d'école : une demande d'ajout part à l'équipe Plav'. Tu reçois un lien
+              de confirmation dès qu'elle est acceptée. Pas d'adresse d'école du tout ? Écris-nous à {mail}.
             </p>
           </Question>
           <Question q="Je n'ai pas reçu l'email (confirmation, lien d'école, mot de passe)">

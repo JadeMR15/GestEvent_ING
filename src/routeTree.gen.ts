@@ -16,6 +16,7 @@ import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as CguRouteImport } from './routes/cgu'
 import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
 import { Route as ConfirmerEcoleRouteImport } from './routes/confirmer-ecole'
+import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as EmailsRouteImport } from './routes/emails'
 import { Route as ExportRouteImport } from './routes/export'
@@ -90,6 +91,11 @@ const ConfidentialiteRoute = ConfidentialiteRouteImport.update({
 const ConfirmerEcoleRoute = ConfirmerEcoleRouteImport.update({
   id: '/confirmer-ecole',
   path: '/confirmer-ecole',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CookiesRoute = CookiesRouteImport.update({
+  id: '/cookies',
+  path: '/cookies',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -303,6 +309,7 @@ export interface FileRoutesByFullPath {
   '/cgu': typeof CguRoute
   '/confidentialite': typeof ConfidentialiteRoute
   '/confirmer-ecole': typeof ConfirmerEcoleRoute
+  '/cookies': typeof CookiesRoute
   '/dashboard': typeof DashboardRoute
   '/emails': typeof EmailsRoute
   '/export': typeof ExportRoute
@@ -352,6 +359,7 @@ export interface FileRoutesByTo {
   '/cgu': typeof CguRoute
   '/confidentialite': typeof ConfidentialiteRoute
   '/confirmer-ecole': typeof ConfirmerEcoleRoute
+  '/cookies': typeof CookiesRoute
   '/dashboard': typeof DashboardRoute
   '/emails': typeof EmailsRoute
   '/export': typeof ExportRoute
@@ -402,6 +410,7 @@ export interface FileRoutesById {
   '/cgu': typeof CguRoute
   '/confidentialite': typeof ConfidentialiteRoute
   '/confirmer-ecole': typeof ConfirmerEcoleRoute
+  '/cookies': typeof CookiesRoute
   '/dashboard': typeof DashboardRoute
   '/emails': typeof EmailsRoute
   '/export': typeof ExportRoute
@@ -453,6 +462,7 @@ export interface FileRouteTypes {
     | '/cgu'
     | '/confidentialite'
     | '/confirmer-ecole'
+    | '/cookies'
     | '/dashboard'
     | '/emails'
     | '/export'
@@ -502,6 +512,7 @@ export interface FileRouteTypes {
     | '/cgu'
     | '/confidentialite'
     | '/confirmer-ecole'
+    | '/cookies'
     | '/dashboard'
     | '/emails'
     | '/export'
@@ -551,6 +562,7 @@ export interface FileRouteTypes {
     | '/cgu'
     | '/confidentialite'
     | '/confirmer-ecole'
+    | '/cookies'
     | '/dashboard'
     | '/emails'
     | '/export'
@@ -601,6 +613,7 @@ export interface RootRouteChildren {
   CguRoute: typeof CguRoute
   ConfidentialiteRoute: typeof ConfidentialiteRoute
   ConfirmerEcoleRoute: typeof ConfirmerEcoleRoute
+  CookiesRoute: typeof CookiesRoute
   DashboardRoute: typeof DashboardRoute
   EmailsRoute: typeof EmailsRoute
   ExportRoute: typeof ExportRoute
@@ -692,6 +705,13 @@ declare module '@tanstack/react-router' {
       path: '/confirmer-ecole'
       fullPath: '/confirmer-ecole'
       preLoaderRoute: typeof ConfirmerEcoleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cookies': {
+      id: '/cookies'
+      path: '/cookies'
+      fullPath: '/cookies'
+      preLoaderRoute: typeof CookiesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -985,6 +1005,7 @@ const rootRouteChildren: RootRouteChildren = {
   CguRoute: CguRoute,
   ConfidentialiteRoute: ConfidentialiteRoute,
   ConfirmerEcoleRoute: ConfirmerEcoleRoute,
+  CookiesRoute: CookiesRoute,
   DashboardRoute: DashboardRoute,
   EmailsRoute: EmailsRoute,
   ExportRoute: ExportRoute,
@@ -1030,3 +1051,12 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+  }
+}
