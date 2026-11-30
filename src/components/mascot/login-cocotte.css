@@ -10,6 +10,19 @@
 }
 .lc-ck { width: 100%; height: auto; }
 
+/* Retournement de la Cocotte de droite : sur son propre élément, jamais animé */
+.lc-flip.is-flipped { transform: scaleX(-1); }
+
+/* Respiration propre à la connexion : une seule animation continue, simple « gonflement »
+   centré sur le corps (pas de rotation), qui ne redémarre pas quand la pose change
+   (coucou ↔ repos). Repère fixe (view-box) : le bras qui bouge ne déplace pas son centre. */
+.lc-ck.ck .ck-sway {
+  animation: lcBreathe 1.6s ease-in-out infinite alternate;
+  transform-box: view-box;
+  transform-origin: 960px 540px;
+}
+@keyframes lcBreathe { from { transform: none; } to { transform: scale(1.02); } }
+
 /* ── Ordinateur : grande Cocotte (échelle du scanner) en partie DERRIÈRE la carte ──
    Repères du dessin (Cocotte.tsx) : corps ≈ 0,765 × largeur, haut du corps ≈ 0,118 × largeur.
    Un tiers du corps passe derrière le bord de la carte ; la carte reste au-dessus
