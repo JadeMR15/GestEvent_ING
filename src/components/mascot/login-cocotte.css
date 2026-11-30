@@ -23,20 +23,30 @@
 }
 @keyframes lcBreathe { from { transform: none; } to { transform: scale(1.02); } }
 
-/* ── Ordinateur : grande Cocotte (échelle du scanner) en partie DERRIÈRE la carte ──
-   Repères du dessin (Cocotte.tsx) : corps ≈ 0,765 × largeur, haut du corps ≈ 0,118 × largeur.
-   Un tiers du corps passe derrière le bord de la carte ; la carte reste au-dessus
-   (z-index négatif dans le contexte « isolate » de la page, au-dessus du dégradé). */
+/* ── Ordinateur : grande Cocotte (échelle du scanner) contre un bord de l'écran ──
+   Calque fixe de la taille de l'écran, qui coupe ce qui dépasse (pas de défilement horizontal).
+   Repères du dessin (Cocotte.tsx), en fraction de la largeur --lc-w de l'image :
+   corps de 0,155 à 0,921 (0,765 de large), centre du corps à 0,538, haut du corps à 0,118 ;
+   la main levée (coucou) atteint le bord droit de l'image.
+   Un quart du corps reste hors de l'écran → l'image commence à -0,347 × --lc-w ;
+   son bord intérieur est alors à 0,653 × --lc-w du bord de l'écran. */
+.lc-side {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
 .lc-l, .lc-r {
-  /* Corps ~410 px sur grand écran ; plus petite si la place manque (≥ 2/3 du corps visibles) */
-  --lc-w: min(540px, calc(((100vw - 448px) / 2 - 24px) / 0.793));
+  /* 540 px (corps ~410 px) ; plus petite si l'espace entre l'écran et la carte (448 px) manque,
+     en gardant ~32 px avant la carte ; et assez petite pour que la bulle tienne en hauteur */
+  --lc-w: min(540px, calc(((100vw - 448px) / 2 - 32px) / 0.653), calc((100vh - 100px) / 1.1));
   width: var(--lc-w);
   top: 50%;
   margin-top: calc(var(--lc-w) * -0.55);
-  z-index: -1;
 }
-.lc-l { left: calc(var(--lc-w) * -0.793); }
-.lc-r { right: calc(var(--lc-w) * -0.793); }
+.lc-l { left: calc(var(--lc-w) * -0.347); }
+.lc-r { right: calc(var(--lc-w) * -0.347); }
 
 /* ── Écrans étroits : place réservée au-dessus de la carte, Cocotte ~100 px + bulle à côté ── */
 .lc-top-space { display: none; }
@@ -54,6 +64,32 @@
 .lc-jump { transform-origin: 50% 100%; }
 .lc-spot.is-in .lc-jump { animation: lcIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 .lc-spot.is-out .lc-jump { animation: lcOut 0.5s cubic-bezier(0.4, 0, 0.6, 1) both; }
+/* Ordinateur : entre par son bord d'écran (petit bond vertical, sans dépasser vers la carte),
+   repart par le même bord */
+.lc-l.is-in .lc-jump { animation-name: lcInL; }
+.lc-r.is-in .lc-jump { animation-name: lcInR; }
+.lc-l.is-out .lc-jump { animation-name: lcOutL; }
+.lc-r.is-out .lc-jump { animation-name: lcOutR; }
+@keyframes lcInL {
+  0%   { transform: translateX(-75%); }
+  60%  { transform: translateY(-6%); }
+  100% { transform: none; }
+}
+@keyframes lcInR {
+  0%   { transform: translateX(75%); }
+  60%  { transform: translateY(-6%); }
+  100% { transform: none; }
+}
+@keyframes lcOutL {
+  0%   { transform: none; }
+  30%  { transform: translateY(-4%); }
+  100% { transform: translateX(-80%); }
+}
+@keyframes lcOutR {
+  0%   { transform: none; }
+  30%  { transform: translateY(-4%); }
+  100% { transform: translateX(80%); }
+}
 /* Au-dessus de la carte : elle surgit sur place (sans descendre sur la carte) */
 .lc-t.is-in .lc-jump { animation-name: lcPop; }
 .lc-t.is-out .lc-jump { animation-name: lcDrop; }
@@ -106,21 +142,21 @@
   transform: rotate(45deg);
 }
 
-/* Ordinateur : bulle au-dessus de la tête, côté extérieur (jamais sur la carte), pointe vers le bas */
+/* Ordinateur : bulle au-dessus de la tête, à 12 px du bord de l'écran, pointe vers le bas sur la tête */
 .lc-l .lc-bubble, .lc-r .lc-bubble {
   bottom: calc(100% - var(--lc-w) * 0.118 + 22px);
 }
-.lc-l .lc-bubble { right: calc(var(--lc-w) * 0.207 + 12px); transform-origin: 100% 100%; }
-.lc-r .lc-bubble { left: calc(var(--lc-w) * 0.207 + 12px); transform-origin: 0% 100%; }
+.lc-l .lc-bubble { left: calc(var(--lc-w) * 0.347 + 12px); transform-origin: 0% 100%; }
+.lc-r .lc-bubble { right: calc(var(--lc-w) * 0.347 + 12px); transform-origin: 100% 100%; }
 .lc-l .lc-bubble::after, .lc-r .lc-bubble::after {
   bottom: -11px;
   border-right: 3px solid var(--jaune-300);
   border-bottom: 3px solid var(--jaune-300);
   border-radius: 0 0 4px 0;
 }
-/* Pointe au-dessus de la tête (≈ 0,13 × largeur à l'extérieur du bord de la carte) */
-.lc-l .lc-bubble::after { right: max(14px, calc(var(--lc-w) * 0.1275 - 25px)); }
-.lc-r .lc-bubble::after { left: max(14px, calc(var(--lc-w) * 0.1275 - 25px)); }
+/* Tête à 0,191 × --lc-w du bord de l'écran */
+.lc-l .lc-bubble::after { left: max(14px, calc(var(--lc-w) * 0.191 - 25px)); }
+.lc-r .lc-bubble::after { right: max(14px, calc(var(--lc-w) * 0.191 - 25px)); }
 
 /* Écrans étroits : la bulle est à droite de Cocotte, pointe vers la gauche (valeurs mobiles du scanner) */
 .lc-t .lc-bubble {

@@ -4,10 +4,11 @@ import "./login-cocotte.css";
 
 /**
  * Page de connexion (ESSAI design-tests) : Cocotte invite à se connecter, puis à s'inscrire.
- * - Ordinateur (≥ 900 px) : une grande Cocotte (échelle du scanner) à gauche de la carte
- *   (« Connecte-toi ! »), puis une à droite, tournée vers la carte (« Ou inscris-toi ! ») ;
- *   un tiers du corps passe derrière la carte. Chacune saute depuis le bas, fait coucou
- *   ~2,5 s avec sa bulle (style de la bulle du scanner), puis repart (petit saut vers le bas + fondu).
+ * - Ordinateur (≥ 900 px) : une grande Cocotte (échelle du scanner) contre le bord gauche de
+ *   l'écran (« Connecte-toi ! »), puis une contre le bord droit, tournée vers la carte
+ *   (« Ou inscris-toi ! »). Chacune entre par son bord d'écran, s'arrête avec ~1/4 du corps
+ *   hors de l'écran, fait coucou ~2,5 s avec sa bulle (style du scanner), puis repart par son bord.
+ *   Elles restent entre le bord de l'écran et la carte, sans jamais la toucher.
  * - Écrans étroits : une seule petite Cocotte au-dessus de la carte, dans un espace réservé
  *   (la carte ne bouge pas), dont la bulle change de texte.
  * - Une seule fois par chargement ; rien avec prefers-reduced-motion.
@@ -83,7 +84,7 @@ export function LoginCocotte() {
       {/* Écrans étroits : place réservée au-dessus de la carte (présente dès le rendu serveur) */}
       <div className="lc-top-space" aria-hidden="true">{mode === "top" && one(left, "t")}</div>
       {mode === "side" && (
-        <div aria-hidden="true">
+        <div className="lc-side" aria-hidden="true">
           {one(left, "l")}
           {one(right, "r")}
         </div>
