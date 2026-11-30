@@ -148,7 +148,7 @@ function fmtExpiry(v: string) {
 function EventDetail() {
   const { eventId } = useParams({ from: "/events/$eventId" });
   const likes = useLikes(useMemo(() => [eventId], [eventId]));
-  const { user, role, isVerified, canRegister, schoolId: mySchoolId } = useAuth();
+  const { user, role, isVerified, schoolId: mySchoolId } = useAuth();
   const navigate = useNavigate();
 
   const [event, setEvent] = useState<any>(null);
@@ -402,9 +402,9 @@ function EventDetail() {
 
   async function openCart() {
     if (!user) return;
-    // Événement privé (école) : justificatif étudiant obligatoire. Sinon les non-étudiants peuvent s'inscrire.
-    if (event.status === "private" ? !isVerified : !canRegister) {
-      toast.error("Vérifie ton compte étudiant pour t'inscrire aux événements.");
+    // Seuls les événements privés (école) demandent un compte vérifié ; les autres sont ouverts à tous.
+    if (event.status === "private" && !isVerified) {
+      toast.error("Vérifie ton compte étudiant pour t'inscrire à cet événement privé.");
       navigate({ to: "/verification" });
       return;
     }
@@ -471,8 +471,8 @@ function EventDetail() {
   }
 
   async function handleJoinWaitlist() {
-    if (!isVerified) {
-      toast.error("Vérifie ton compte étudiant pour rejoindre la liste d'attente.");
+    if (event?.status === "private" && !isVerified) {
+      toast.error("Vérifie ton compte étudiant pour rejoindre la liste d'attente de cet événement privé.");
       navigate({ to: "/verification" });
       return;
     }

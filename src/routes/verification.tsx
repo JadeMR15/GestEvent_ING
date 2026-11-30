@@ -40,8 +40,8 @@ function VerificationPage() {
       <div>
         <h1>Vérifier mon compte</h1>
         <p className="text-muted-foreground">
-          Plav' est réservé aux étudiants. Confirme ton adresse email d'école pour pouvoir t'inscrire
-          aux événements et en créer. La vérification est valable jusqu'au 31 août.
+          Plav' est réservé aux étudiants. Confirme ton adresse email d'école pour accéder aux événements
+          privés de ton école et en créer. La vérification est valable jusqu'au 31 août.
         </p>
       </div>
 

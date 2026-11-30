@@ -33,7 +33,7 @@ interface AuthContextValue {
   schoolId: string | null;
   associationId: string | null;
   membershipStatus: MembershipStatus;
-  // Peut s'inscrire aux événements non privés : étudiant vérifié, ou non étudiant.
+  // (Plus utilisé pour les inscriptions : les événements non privés sont ouverts à tous les comptes.)
   canRegister: boolean;
   loading: boolean;
   signOut: () => Promise<void>;

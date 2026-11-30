@@ -102,7 +102,7 @@ export function schoolErrorMessage(message: string | undefined | null): string {
     ["not_pending", "Cet événement a déjà été traité."],
     ["event_not_available", "Cet événement n'est pas encore publié."],
     ["event_private", "Événement réservé aux étudiants vérifiés de l'école."],
-    ["account_not_verified", "Vérifie ton compte étudiant pour t'inscrire."],
+    ["account_not_verified", "Vérifie ton compte étudiant pour t'inscrire à cet événement privé."],
     ["forbidden", "Action non autorisée."],
     ["duplicate key", "Ce nom est déjà utilisé."],
   ];
