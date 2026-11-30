@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useId, type CSSProperties } from "react";
 import { COCOTTE_SHAPES } from "./cocotte-paths";
 import "./cocotte.css";
 
@@ -8,7 +8,7 @@ import "./cocotte.css";
  * animé en CSS (transform uniquement), avec ses origines aux épaules et aux hanches.
  */
 
-export type CocotteState = "apparition" | "repos" | "marche" | "coucou" | "saut" | "retrait" | "danse" | "plonge";
+export type CocotteState = "apparition" | "repos" | "marche" | "coucou" | "saut" | "retrait" | "danse" | "plonge" | "mange";
 
 /** Repère du dessin : celui du fichier plav-cocotte.svg, élargi pour les membres. */
 export const COCOTTE_BOX = { x: 260, y: -110, w: 1300, h: 1430 };
@@ -41,10 +41,30 @@ const FOOT = 82;
 const SHOULDER_L = { x: 520, y: 652 };
 const SHOULDER_R = { x: 1395, y: 352 };
 
+// ── État « mange » : un cookie dans la main gauche (bandeau cookies) ──
+// Couleurs de la charte : jaune 300 (pâte), jaune 500 (contour), bordeaux 800 (pépites).
+const COOKIE_FILL = "#E8B332";
+const COOKIE_EDGE = "#9D7322";
+// Repère du bras (origine = épaule gauche) : main et centre du cookie, bras baissé.
+const EAT_HAND = { x: -30, y: 265 };
+const EAT_COOKIE = { x: -40, y: 370 };
+const COOKIE_R = 120;
+const PIPS = [[-48, -52], [38, -64], [66, 8], [-66, 22], [-5, 2], [18, 70]] as const;
+// Encoches des bouchées (repère du cookie), du côté du corps quand le bras est levé.
+const BITES = [
+  { x: -16, y: 124, r: 54 },
+  { x: 64, y: 109, r: 54 },
+  { x: -90, y: 88, r: 64 },
+] as const;
+// Point de bouchée (au niveau de l'étoile), d'où tombent les miettes, après inclinaison.
+const BITE_POINT = tilt(950, 432);
+const CRUMBS = [[-34, 0, 30], [10, 16, 24], [40, -8, 20]] as const;
+
 export function Cocotte({
   state = "repos",
   flip = false,
   scrub = false,
+  paused = false,
   className = "",
   style,
 }: {
@@ -53,13 +73,17 @@ export function Cocotte({
   flip?: boolean;
   /** Pas pilotés de l'extérieur (révélation du titre) : les animations CSS des membres sont coupées. */
   scrub?: boolean;
+  /** Met les animations en pause (onglet masqué). */
+  paused?: boolean;
   className?: string;
   style?: CSSProperties;
 }) {
+  const maskId = `ck-bites-${useId().replace(/:/g, "")}`;
+  const eating = state === "mange";
   return (
     <svg
       viewBox={`${COCOTTE_BOX.x} ${COCOTTE_BOX.y} ${COCOTTE_BOX.w} ${COCOTTE_BOX.h}`}
-      className={`ck ck--${state} ${flip ? "ck--flip" : ""} ${scrub ? "ck--scrub" : ""} ${className}`}
+      className={`ck ck--${state} ${flip ? "ck--flip" : ""} ${scrub ? "ck--scrub" : ""} ${paused ? "ck--paused" : ""} ${className}`}
       style={style}
       aria-hidden="true"
       focusable="false"
@@ -101,8 +125,42 @@ export function Cocotte({
                 s.tag === "path" ? <path key={i} d={s.data} fill={s.fill} /> : <polygon key={i} points={s.data} fill={s.fill} />,
               )}
             </g>
+            {/* État « mange » : bras devant le corps qui porte le cookie jusqu'à l'étoile */}
+            {eating && (
+              <g transform={`translate(${SHOULDER_L.x} ${SHOULDER_L.y})`}>
+                <g className="ck-eat-arm">
+                  <path
+                    d={`M0 0 Q-55 135 ${EAT_HAND.x} ${EAT_HAND.y}`}
+                    fill="none" stroke={LIMB} strokeWidth={STROKE} strokeLinecap="round"
+                  />
+                  <g transform={`translate(${EAT_COOKIE.x} ${EAT_COOKIE.y})`}>
+                    <g className="ck-cookie">
+                      <mask id={maskId} maskUnits="userSpaceOnUse" x={-160} y={-160} width={320} height={320}>
+                        <rect x={-160} y={-160} width={320} height={320} fill="#fff" />
+                        {BITES.map((b, i) => (
+                          <circle key={i} className={`ck-bite ck-bite-${i + 1}`} cx={b.x} cy={b.y} r={b.r} fill="#000" />
+                        ))}
+                      </mask>
+                      <g mask={`url(#${maskId})`}>
+                        <circle r={COOKIE_R} fill={COOKIE_FILL} stroke={COOKIE_EDGE} strokeWidth={12} />
+                        {PIPS.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={16} fill={LIMB} />)}
+                      </g>
+                    </g>
+                  </g>
+                  <circle cx={EAT_HAND.x} cy={EAT_HAND.y} r={HAND} fill={LIMB} />
+                </g>
+              </g>
+            )}
           </g>
         </g>
+        {/* Miettes : tombent du point de bouchée, à la verticale */}
+        {eating && (
+          <g transform={`translate(${BITE_POINT.x} ${BITE_POINT.y})`}>
+            {CRUMBS.map(([x, y, r], i) => (
+              <circle key={i} className={`ck-crumb ck-crumb-${i + 1}`} cx={x} cy={y} r={r} fill={COOKIE_FILL} stroke={COOKIE_EDGE} strokeWidth={8} />
+            ))}
+          </g>
+        )}
       </g>
     </svg>
   );

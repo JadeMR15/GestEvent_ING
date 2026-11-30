@@ -11,6 +11,8 @@ import {
   type ConsentChoice,
 } from "@/lib/consent";
 import { applyAnalyticsConsent, GA_MEASUREMENT_ID, trackPageView } from "@/lib/analytics";
+import { Cocotte } from "@/components/mascot/Cocotte";
+import "./cookie-banner.css";
 
 /**
  * Bandeau de consentement cookies (RGPD / CNIL) + suivi des pages vues.
@@ -29,6 +31,15 @@ export function CookieBanner() {
   const descId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
+  // Décor (ESSAI) : Cocotte en pause quand l'onglet n'est pas visible.
+  const [tabHidden, setTabHidden] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const onVis = () => setTabHidden(document.hidden);
+    onVis();
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, [open]);
 
   // Démarrage : applique un choix encore valide, sinon affiche le bandeau.
   useEffect(() => {
@@ -100,7 +111,11 @@ export function CookieBanner() {
       onKeyDown={onKeyDown}
       className="fixed inset-x-0 bottom-0 z-[70] px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:px-6 sm:pb-6"
     >
-      <div className="mx-auto max-w-3xl rounded-[var(--radius-carte)] border border-bordure bg-blanc p-5 text-encre shadow-[var(--ombre-menu)] sm:p-6">
+      <div className="relative mx-auto max-w-3xl rounded-[var(--radius-carte)] border border-bordure bg-blanc p-5 text-encre shadow-[var(--ombre-menu)] sm:p-6">
+        {/* Décor (ESSAI design) : Cocotte debout sur le bord, qui mange un cookie */}
+        <div className={`cb-cocotte ${tabHidden ? "cb-cocotte--paused" : ""}`} aria-hidden="true">
+          <Cocotte state="mange" paused={tabHidden} />
+        </div>
         <div className="flex items-start gap-3">
           <span
             className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-jaune-100 text-bordeaux-600"

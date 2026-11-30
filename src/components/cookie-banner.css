@@ -1,0 +1,35 @@
+/* ==========================================================================
+   Bandeau cookies — Cocotte debout sur le bord haut, qui mange un cookie (ESSAI).
+   Purement décoratif : aria-hidden, pointer-events: none. transform et opacity uniquement.
+   Repère du dessin Cocotte : 1300 × 1430 unités, pieds à 70 unités du bas,
+   centre du corps à 53,8 % de la largeur. Corps ≈ 995 unités → largeur = corps × 1300 / 995.
+   ========================================================================== */
+.cb-cocotte {
+  --cb-body: 64px;                                   /* mobile */
+  --cb-w: calc(var(--cb-body) * 1300 / 995);
+  position: absolute;
+  left: calc(2.375rem - var(--cb-w) * 0.538);        /* corps au-dessus de l'icône cookie */
+  bottom: calc(100% - var(--cb-w) * 70 / 1300);      /* pieds posés sur le bord */
+  width: var(--cb-w);
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  animation: cbHop 0.7s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+.cb-cocotte .ck { width: 100%; height: auto; --ck-eat-delay: 0.7s; }
+@media (min-width: 640px) {
+  .cb-cocotte { --cb-body: 90px; left: calc(2.625rem - var(--cb-w) * 0.538); }
+}
+
+/* arrivée : saute sur le bord, petit rebond */
+@keyframes cbHop {
+  0%   { opacity: 0; transform: translateY(-70%) scale(0.9, 1.08); }
+  45%  { opacity: 1; transform: translateY(6%) scale(1.08, 0.9); }
+  65%  { transform: translateY(-10%) scale(0.97, 1.04); }
+  82%  { transform: translateY(2%) scale(1.03, 0.96); }
+  100% { opacity: 1; transform: none; }
+}
+.cb-cocotte--paused { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cb-cocotte { animation: none; }
+}
