@@ -38,6 +38,7 @@ export const Route = createRootRoute({
       { name: "description", content: "Organise tes soirées étudiantes, gère les inscriptions et scanne les billets QR." },
     ],
     links: [
+      { rel: "stylesheet", href: "/fonts/plav-fonts.css" },
       { rel: "stylesheet", href: appCss },
       { rel: "icon", type: "image/svg+xml", href: "/plav-icon.svg" },
     ],

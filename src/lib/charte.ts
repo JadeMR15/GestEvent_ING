@@ -27,5 +27,5 @@ export const CHARTE = {
   ombreMenu: "0 8px 24px rgba(109, 29, 48, 0.12)",
   fontTitre: '"Inter Tight", system-ui, sans-serif', // ESSAI design-tests
   fontTexte: '"Inter Tight", system-ui, sans-serif', // ESSAI design-tests
-  fontsUrl: "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap", // ESSAI design-tests
+  fontsUrl: "/fonts/plav-fonts.css", // polices hébergées sur Plav' (RGPD : pas de Google Fonts)
 } as const;

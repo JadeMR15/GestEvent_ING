@@ -136,11 +136,18 @@ function ScannerPage() {
     if (!navigator.onLine) return;
     const { data: regs } = await supabase
       .from("registrations")
-      .select("id, user_id, event_id, status, qr_code, attended_at, events(title)")
+      .select("id, user_id, event_id, status, qr_code, attended_at, events(title, starts_at)")
       .eq("status", "registered");
 
     if (!regs) return;
-    const ids = [...new Set(regs.map((r) => r.user_id))];
+    // RGPD : on ne garde sur l'appareil que les événements en cours ou à venir
+    // (commencés il y a moins de 24 h) ; les participants des soirées passées sont effacés.
+    const limite = Date.now() - 24 * 60 * 60 * 1000;
+    const recentes = regs.filter((r) => {
+      const debut = (r.events as any)?.starts_at;
+      return !debut || new Date(debut).getTime() >= limite;
+    });
+    const ids = [...new Set(recentes.map((r) => r.user_id))];
     let profMap: Record<string, string> = {};
     if (ids.length) {
       const { data: profs } = await supabase.from("profiles").select("id,full_name").in("id", ids);
@@ -148,7 +155,7 @@ function ScannerPage() {
     }
 
     const cache: Record<string, CachedReg> = {};
-    for (const r of regs) {
+    for (const r of recentes) {
       cache[r.qr_code] = {
         id: r.id,
         user_id: r.user_id,
