@@ -2,7 +2,10 @@
 -- Nouvelle règle : un compte non vérifié peut s'inscrire (et rejoindre la liste d'attente)
 -- à tous les événements qui ne sont pas « privé ». Les événements privés restent réservés
 -- aux étudiants vérifiés de l'école.
--- Remplace check_registration_allowed (school_admin_2.sql) et join_waitlist (waitlist.sql).
+-- Les organisateurs n'ont plus besoin d'être vérifiés pour créer un événement : il suffit d'être
+-- rattaché à une école (qui valide l'asso et le rattachement).
+-- Remplace check_registration_allowed (school_admin_2.sql), join_waitlist (waitlist.sql)
+-- et le trigger events_require_verified (student_verification.sql).
 -- À exécuter dans l'éditeur SQL de Supabase. Idempotent.
 
 -- 1. Inscriptions --------------------------------------------------------------------
@@ -81,3 +84,30 @@ BEGIN
   RETURN json_build_object('status', _entry.status, 'rank', public.waitlist_rank(_entry.id));
 END;
 $$;
+
+-- 3. Création d'événements -------------------------------------------------------------
+-- Les organisateurs n'ont plus à vérifier un email d'école (une asso peut avoir son propre
+-- Gmail) : c'est l'école qui valide l'association et le rattachement (events_school_scope).
+-- On remplace donc le verrou « compte vérifié » par « rattaché à une école ».
+CREATE OR REPLACE FUNCTION public.require_event_school()
+RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  r RECORD;
+BEGIN
+  IF auth.uid() IS NULL OR public.has_role(auth.uid(), 'admin') THEN
+    RETURN NEW;
+  END IF;
+  SELECT * INTO r FROM public.organizer_scope(NEW.organizer_id);
+  IF r.school_id IS NULL THEN
+    RAISE EXCEPTION 'school_required' USING HINT = 'Rattache-toi à ton école dans Paramètres.';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+REVOKE EXECUTE ON FUNCTION public.require_event_school() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS events_require_verified ON public.events;
+DROP TRIGGER IF EXISTS events_require_school ON public.events;
+CREATE TRIGGER events_require_school
+  BEFORE INSERT ON public.events
+  FOR EACH ROW EXECUTE FUNCTION public.require_event_school();
