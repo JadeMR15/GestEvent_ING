@@ -3,6 +3,7 @@ import { AuthProvider } from "@/hooks/useAuth";
 import { Toaster } from "@/components/ui/sonner";
 import { PlavIntro } from "@/components/PlavIntro";
 import { CookieBanner } from "@/components/CookieBanner";
+import { DemoNotice } from "@/components/DemoNotice";
 
 import appCss from "../styles.css?url";
 
@@ -71,6 +72,8 @@ function RootComponent() {
       <PlavIntro />
       {/* Consentement cookies + Google Analytics (pages vues) */}
       <CookieBanner />
+      {/* Site de démonstration : tous les événements sont fictifs */}
+      <DemoNotice />
     </AuthProvider>
   );
 }
