@@ -389,8 +389,11 @@ function DashboardFeed() {
   const { follows, followedIds, items, loading } = feed;
   return (
     <section className="app-glass rounded-3xl p-5 md:p-7">
-      {/* Titre agrandi (même police et couleur), ~24 px avant la première publication */}
-      <h2 className="t-titre-3 text-bordeaux-600" style={{ fontSize: "clamp(32px, 3vw, 44px)" }}>Fil d'actu</h2>
+      {/* Titre centré, comme les grands titres de l'accueil : « Fil d' » en Inter Tight, « actu » en
+          Fredoka (t-accent) avec le surlignage jaune (plav-highlight) ; ~24 px avant la première publication */}
+      <h2 className="t-titre-3 text-center text-bordeaux-600" style={{ fontSize: "clamp(32px, 3vw, 44px)" }}>
+        Fil d'<span className="t-accent plav-highlight">actu</span>
+      </h2>
       <div className="mt-6 space-y-4">
         {loading || !follows.ready ? (
           <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
