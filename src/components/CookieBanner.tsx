@@ -111,15 +111,15 @@ export function CookieBanner() {
       className="fixed bottom-0 left-0 z-[70] w-full px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:w-auto sm:px-6 sm:pb-6"
     >
       {/* Carte verticale jaune Plav', en bas à gauche (ESSAI design) */}
-      <div className="relative max-h-[calc(100dvh-1.5rem)] w-full overflow-y-auto overscroll-contain rounded-[var(--radius-carte)] border border-jaune-400 bg-jaune-300 p-5 text-encre shadow-[var(--ombre-menu)] sm:max-h-[calc(100dvh-3rem)] sm:w-[23rem] sm:p-6">
-        {/* Décor : Cocotte dans le cadre, qui mange un cookie */}
-        <div className="cb-cocotte-zone" aria-hidden="true">
-          <div className={`cb-cocotte ${tabHidden ? "cb-cocotte--paused" : ""}`}>
-            <Cocotte state="mange" paused={tabHidden} />
+      <div className="relative max-h-[calc(100dvh-1.5rem)] w-full overflow-y-auto overscroll-contain rounded-[var(--radius-carte)] border border-jaune-400 bg-jaune-300 p-5 text-encre shadow-[var(--ombre-menu)] sm:max-h-[calc(100dvh-3rem)] sm:w-[32rem] sm:p-6">
+        <div className="flex items-center gap-3 sm:gap-4">
+          {/* Décor : Cocotte dans le cadre, à hauteur du texte, qui mange un cookie */}
+          <div className="cb-cocotte-zone" aria-hidden="true">
+            <div className={`cb-cocotte ${tabHidden ? "cb-cocotte--paused" : ""}`}>
+              <Cocotte state="mange" paused={tabHidden} />
+            </div>
           </div>
-        </div>
-        <div>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <h2 id={titleId} className="text-base font-semibold text-bordeaux-800">
               Cookies et mesure d'audience
             </h2>

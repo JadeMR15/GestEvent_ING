@@ -5,13 +5,11 @@
    → largeur du dessin = corps × 1300 / 995.
    ========================================================================== */
 .cb-cocotte-zone {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 0.5rem;
+  flex-shrink: 0;
   pointer-events: none;
 }
 .cb-cocotte {
-  --cb-body: 64px;                                   /* mobile */
+  --cb-body: 56px;                                   /* mobile */
   width: calc(var(--cb-body) * 1300 / 995);
   pointer-events: none;
   transform-origin: 50% 100%;
