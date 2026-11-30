@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Cookie } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -99,7 +98,7 @@ export function CookieBanner() {
   if (!open) return null;
 
   const btn =
-    "h-11 flex-1 rounded-[var(--radius-moyen)] bg-bordeaux-600 px-5 text-sm text-blanc hover:bg-bordeaux-700 sm:flex-none sm:min-w-[11rem]";
+    "h-11 flex-1 rounded-[var(--radius-moyen)] bg-bordeaux-600 px-3 text-sm text-blanc hover:bg-bordeaux-700";
 
   return (
     <div
@@ -109,21 +108,18 @@ export function CookieBanner() {
       aria-labelledby={titleId}
       aria-describedby={descId}
       onKeyDown={onKeyDown}
-      className="fixed inset-x-0 bottom-0 z-[70] px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:px-6 sm:pb-6"
+      className="fixed bottom-0 left-0 z-[70] w-full px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:w-auto sm:px-6 sm:pb-6"
     >
-      <div className="relative mx-auto max-w-3xl rounded-[var(--radius-carte)] border border-bordure bg-blanc p-5 text-encre shadow-[var(--ombre-menu)] sm:p-6">
-        {/* Décor (ESSAI design) : Cocotte debout sur le bord, qui mange un cookie */}
-        <div className={`cb-cocotte ${tabHidden ? "cb-cocotte--paused" : ""}`} aria-hidden="true">
-          <Cocotte state="mange" paused={tabHidden} />
+      {/* Carte verticale jaune Plav', en bas à gauche (ESSAI design) */}
+      <div className="relative max-h-[calc(100dvh-1.5rem)] w-full overflow-y-auto overscroll-contain rounded-[var(--radius-carte)] border border-jaune-400 bg-jaune-300 p-5 text-encre shadow-[var(--ombre-menu)] sm:max-h-[calc(100dvh-3rem)] sm:w-[23rem] sm:p-6">
+        {/* Décor : Cocotte dans le cadre, qui mange un cookie */}
+        <div className="cb-cocotte-zone" aria-hidden="true">
+          <div className={`cb-cocotte ${tabHidden ? "cb-cocotte--paused" : ""}`}>
+            <Cocotte state="mange" paused={tabHidden} />
+          </div>
         </div>
-        <div className="flex items-start gap-3">
-          <span
-            className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-jaune-100 text-bordeaux-600"
-            aria-hidden="true"
-          >
-            <Cookie className="h-5 w-5" />
-          </span>
-          <div className="min-w-0 flex-1">
+        <div>
+          <div className="min-w-0">
             <h2 id={titleId} className="text-base font-semibold text-bordeaux-800">
               Cookies et mesure d'audience
             </h2>
@@ -177,36 +173,7 @@ export function CookieBanner() {
           </fieldset>
         )}
 
-        <div className="mt-4 flex flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center sm:justify-end">
-          {custom ? (
-            <Button
-              type="button"
-              onClick={() => setCustom(false)}
-              variant="ghost"
-              className="h-11 text-sm text-bordeaux-600 underline sm:mr-auto"
-            >
-              Retour
-            </Button>
-          ) : (
-            <Button
-              type="button"
-              onClick={() => setCustom(true)}
-              variant="ghost"
-              className="h-11 text-sm text-bordeaux-600 underline sm:mr-auto"
-            >
-              Personnaliser
-            </Button>
-          )}
-          {custom && (
-            <Button
-              type="button"
-              onClick={() => decide(analytics)}
-              variant="outline"
-              className="h-11 rounded-[var(--radius-moyen)] px-5 text-sm"
-            >
-              Enregistrer mes choix
-            </Button>
-          )}
+        <div className="mt-5 flex flex-col items-stretch gap-2">
           <div className="flex gap-2">
             <Button type="button" onClick={() => decide(false)} className={btn}>
               Tout refuser
@@ -215,6 +182,35 @@ export function CookieBanner() {
               Tout accepter
             </Button>
           </div>
+          {custom && (
+            <Button
+              type="button"
+              onClick={() => decide(analytics)}
+              variant="outline"
+              className="h-11 w-full rounded-[var(--radius-moyen)] border-bordeaux-600 bg-transparent px-5 text-sm text-bordeaux-800 hover:bg-jaune-200"
+            >
+              Enregistrer mes choix
+            </Button>
+          )}
+          {custom ? (
+            <Button
+              type="button"
+              onClick={() => setCustom(false)}
+              variant="ghost"
+              className="h-10 self-center text-sm text-bordeaux-800 underline hover:bg-transparent hover:text-bordeaux-600"
+            >
+              Retour
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              onClick={() => setCustom(true)}
+              variant="ghost"
+              className="h-10 self-center text-sm text-bordeaux-800 underline hover:bg-transparent hover:text-bordeaux-600"
+            >
+              Personnaliser
+            </Button>
+          )}
         </div>
       </div>
     </div>
