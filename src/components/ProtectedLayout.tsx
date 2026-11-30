@@ -27,7 +27,7 @@ export function ProtectedLayout({ children, allow }: Props) {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const showVerifyBanner =
-    ((role === "participant" && isStudent) || role === "organizer") && verificationStatus !== null && !isVerified && pathname !== "/verification";
+    role === "participant" && isStudent && verificationStatus !== null && !isVerified && pathname !== "/verification";
 
   useEffect(() => {
     if (!loading && !user) navigate({ to: "/" });

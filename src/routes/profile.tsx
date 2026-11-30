@@ -40,7 +40,7 @@ function ProfilePage() {
   const navigate = useNavigate();
   const photo = avatarUrl(avatarPath);
   const isOrga = role === "organizer";
-  const needsVerification = ((role === "participant" && isStudent) || role === "organizer") && !isVerified;
+  const needsVerification = role === "participant" && isStudent && !isVerified;
   const inReview = verificationStatus === "pending" || verificationStatus === "review";
 
   return (
