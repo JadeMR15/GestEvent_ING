@@ -1,6 +1,7 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Cocotte, type CocotteState } from "@/components/mascot/Cocotte";
+import { FeedEmpty, FeedItemCard, useFeed } from "@/components/social/FeedItems";
 import { isPastEvent } from "@/lib/event-dates";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -9,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { APPROVAL_BADGE, APPROVAL_LABEL, type ApprovalStatus } from "@/lib/schools";
-import { Calendar, CheckCircle2, CirclePlus, Clock, Ticket, Bell, Download, Users, MapPin, ArrowRight, Sparkles } from "lucide-react";
+import { Calendar, CheckCircle2, CirclePlus, Clock, Ticket, Bell, Download, Users, MapPin, ArrowRight, Sparkles, Loader2 } from "lucide-react";
 import { format, formatDistanceToNowStrict, isToday, isTomorrow } from "date-fns";
 import { fr } from "date-fns/locale";
 import { toast } from "sonner";
@@ -208,6 +209,9 @@ function EventsDashboard() {
     toast.success(`Export téléchargé — ${events.length} CSV + 1 global.`);
   }
 
+  // Participant : le fil d'actu remplace « Mes inscriptions récentes » (le code de ce bloc reste en place, il n'est plus affiché)
+  const showFeed: boolean = role === "participant";
+
   const cards = [
     {
       label: role === "participant" ? "Mes inscriptions" : "Événements",
@@ -271,11 +275,14 @@ function EventsDashboard() {
 
       {/* Stats */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {cards.map((c, i) => (
-          <div key={c.label} className={`app-glass db-rise ${i === 0 ? "db-rise-3" : "db-rise-4"} rounded-3xl p-6`}>
+        {cards.map((c, i) => {
+          // Participant : la carte « Mes inscriptions » mène à « Mes billets »
+          const toTickets = role === "participant" && i === 0;
+          const boxClass = `app-glass db-rise ${i === 0 ? "db-rise-3" : "db-rise-4"} rounded-3xl p-6`;
+          const inner = (
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="app-caps text-gris-chaud">{c.label}</p>
+                <p className={`app-caps text-gris-chaud ${toTickets ? "transition-colors group-hover:text-primary" : ""}`}>{c.label}</p>
                 <p className="mt-3 font-display text-5xl leading-none tracking-tight text-encre">
                   {c.format === "currency"
                     ? `${c.value.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} €`
@@ -286,11 +293,17 @@ function EventsDashboard() {
                 <c.icon className="h-6 w-6 text-white" />
               </div>
             </div>
-          </div>
-        ))}
+          );
+          return toTickets ? (
+            <Link key={c.label} to="/my-tickets" className={`${boxClass} tap group block transition-colors hover:bg-white`}>{inner}</Link>
+          ) : (
+            <div key={c.label} className={boxClass}>{inner}</div>
+          );
+        })}
       </div>
 
-      {/* Recent items */}
+      {/* Participant : le fil d'actu (5 dernières publications) ; organisateur : événements récents */}
+      {showFeed ? <DashboardFeed /> : (
       <section className="app-glass rounded-3xl p-5 md:p-7">
         <h2 className="t-titre-3 text-bordeaux-600">
           {role === "participant" ? "Mes inscriptions récentes" : "Événements récents"}
@@ -361,7 +374,39 @@ function EventsDashboard() {
           </ul>
         )}
       </section>
+      )}
     </div>
+  );
+}
+
+/**
+ * Tableau de bord participant : les ~5 publications les plus récentes du fil d'actu
+ * (mêmes données et mêmes cartes que la page « Fil d'actu »), puis un lien vers le fil complet.
+ */
+function DashboardFeed() {
+  const { user } = useAuth();
+  const feed = useFeed();
+  const { follows, followedIds, items, loading } = feed;
+  return (
+    <section className="app-glass rounded-3xl p-5 md:p-7">
+      <h2 className="t-titre-3 text-bordeaux-600">Fil d'actu</h2>
+      <div className="mt-4 space-y-4">
+        {loading || !follows.ready ? (
+          <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
+        ) : followedIds.length === 0 || items.length === 0 ? (
+          <FeedEmpty noFollows={followedIds.length === 0} />
+        ) : (
+          items.slice(0, 5).map((it) => (
+            <FeedItemCard key={it.kind === "post" ? `p-${it.post.id}` : `e-${it.event.id}`} item={it} feed={feed} userId={user?.id} />
+          ))
+        )}
+      </div>
+      <div className="mt-5 flex justify-center">
+        <Button asChild variant="outline" className="bg-white/85">
+          <Link to="/feed">Voir tout le fil<ArrowRight className="ml-2 h-4 w-4" /></Link>
+        </Button>
+      </div>
+    </section>
   );
 }
 
