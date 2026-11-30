@@ -68,8 +68,12 @@ export function LoginCocotte() {
     slot.phase === "hidden" ? null : (
       <div className={`lc-spot lc-${side} is-${slot.phase}`}>
         <div className={`lc-bubble ${slot.bubble ? "is-on" : ""}`}>{slot.text}</div>
+        {/* Un rôle par élément : lc-spot = position et taille, lc-jump = entrée et sortie,
+            lc-flip = retournement (Cocotte de droite), Cocotte = ses états (coucou, respiration) */}
         <div className="lc-jump">
-          <Cocotte state={slot.pose} flip={side === "r"} className="lc-ck" />
+          <div className={`lc-flip ${side === "r" ? "is-flipped" : ""}`}>
+            <Cocotte state={slot.pose} className="lc-ck" />
+          </div>
         </div>
       </div>
     );
