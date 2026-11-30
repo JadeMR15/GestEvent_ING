@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Mail } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ManageCookiesButton } from "@/components/ManageCookiesButton";
 import { CONTACT_EMAIL, DISCOVER_LINKS, LEGAL_LINKS } from "@/lib/contact";
 
 /**
@@ -22,6 +23,7 @@ export function AppFooter({ className }: { className?: string }) {
           {LEGAL_LINKS.map((l) => (
             <Link key={l.to} to={l.to} className="hover:text-bordeaux-600 transition-colors">{l.label}</Link>
           ))}
+          <ManageCookiesButton className="hover:text-bordeaux-600" />
         </nav>
         <span className="text-xs text-gris-chaud">© {new Date().getFullYear()} Plav'</span>
       </div>

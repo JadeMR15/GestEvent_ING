@@ -9,6 +9,7 @@ import { BrandName } from "@/components/BrandName";
 import { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import { QRCodeCanvas } from "qrcode.react";
 import { supabase } from "@/integrations/supabase/client";
+import { trackEvent, trackPurchaseOnce } from "@/lib/analytics";
 import { AssociationChip } from "@/components/AssociationLogo";
 import { schoolErrorMessage } from "@/lib/schools";
 import { useAuth } from "@/hooks/useAuth";
@@ -60,6 +61,15 @@ function PublicEventView() {
     supabase.from("events").select("*").eq("id", eventId).maybeSingle().then(({ data }) => {
       setEvent(data);
       setLoading(false);
+      // GA4 : consultation d'un événement par un visiteur sans compte.
+      if (data) {
+        const price = Number(data.price ?? 0);
+        trackEvent("view_item", {
+          currency: "EUR",
+          value: price,
+          items: [{ item_id: data.id, item_name: data.title, price, quantity: 1 }],
+        });
+      }
     });
   }, [eventId]);
 
@@ -284,6 +294,19 @@ function EventDetail() {
 
   useEffect(() => { load(); }, [load]);
 
+  // GA4 : consultation d'un événement (une fois par événement affiché).
+  const viewedRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!event?.id || viewedRef.current === event.id) return;
+    viewedRef.current = event.id;
+    const price = Number(event.price ?? 0);
+    trackEvent("view_item", {
+      currency: "EUR",
+      value: price,
+      items: [{ item_id: event.id, item_name: event.title, price, quantity: 1 }],
+    });
+  }, [event?.id, event?.price, event?.title]);
+
   // Realtime : recharger dès qu'une inscription change sur cet événement
   useEffect(() => {
     const channel = supabase
@@ -400,6 +423,23 @@ function EventDetail() {
       ? event.school_id !== mySchoolId
       : userSchool.toLowerCase().trim() !== (event.school || "").toLowerCase().trim());
 
+  /** Articles au format GA4 (un par tarif), à partir des tarifs choisis. Aucune donnée personnelle. */
+  function gaItems(ticketIds: (string | undefined)[]) {
+    const groups = new Map<string, { item_id: string; item_name: string; item_variant?: string; price: number; quantity: number }>();
+    for (const tid of ticketIds) {
+      const t = tid ? ticketTypes.find((x) => x.id === tid) : undefined;
+      const key = t?.id ?? "standard";
+      const g = groups.get(key) ?? {
+        item_id: eventId, item_name: event.title, ...(t ? { item_variant: t.name } : {}),
+        price: Number(t?.price ?? eventPrice), quantity: 0,
+      };
+      g.quantity++;
+      groups.set(key, g);
+    }
+    const items = [...groups.values()];
+    return { items, value: items.reduce((sum, i) => sum + i.price * i.quantity, 0) };
+  }
+
   async function openCart() {
     if (!user) return;
     // Seuls les événements privés (école) demandent un compte vérifié ; les autres sont ouverts à tous.
@@ -457,6 +497,9 @@ function EventDetail() {
     if (totalCartQty > 1) {
       setFriends(Array.from({ length: totalCartQty - 1 }, (_, i) => friends[i] ?? { prenom: "", nom: "", email: "" }));
     }
+    // GA4 : clic sur « réserver / acheter » (panier ouvert).
+    const checkout = gaItems(hasTicketTypes ? ticketAllocationRef.current : Array(totalCartQty).fill(undefined));
+    trackEvent("begin_checkout", { currency: "EUR", value: checkout.value, items: checkout.items });
     setShowCart(true);
   }
 
@@ -566,6 +609,10 @@ function EventDetail() {
     if (mail.error) toast.error("Billet confirmé, mais l'email n'a pas pu partir : " + mail.error);
 
     const total = 1 + guestRegs.length;
+    // GA4 : achat confirmé (paiement fictif pour l'instant). Envoyé une seule fois par commande,
+    // même si la page est rechargée. À déplacer sur la page de retour Stripe le jour où il sera branché.
+    const bought = gaItems(hasTicketTypes ? ticketAllocationRef.current.slice(0, total) : Array(total).fill(undefined));
+    trackPurchaseOnce(regData.id, { currency: "EUR", value: bought.value, items: bought.items });
     toast.success(`🎉 ${total} place${total > 1 ? "s confirmées" : " confirmée"} ! Emails envoyés.`);
     setActing(false);
     setShowCart(false);

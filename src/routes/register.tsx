@@ -3,6 +3,7 @@ import { SITE_URL } from "@/lib/site";
 import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { trackEvent } from "@/lib/analytics";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -152,6 +153,8 @@ function RegisterPage() {
     });
     setLoading(false);
     if (error) { toast.error(signUpErrorMessage(error.message)); return; }
+    // GA4 : inscription (type de compte seulement, aucune donnée personnelle).
+    trackEvent("sign_up", { method: "email", account_type: parsed.data.role });
     setPassword("");
     setPasswordConfirm("");
     // Si la confirmation d'email est activée dans Supabase, il n'y a pas encore de session.

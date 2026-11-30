@@ -4,6 +4,7 @@ import { Cocotte, type CocotteState } from "@/components/mascot/Cocotte";
 import "@/components/nav/app-shell.css";
 import { Html5Qrcode } from "html5-qrcode";
 import { supabase } from "@/integrations/supabase/client";
+import { trackEvent } from "@/lib/analytics";
 import { ProtectedLayout } from "@/components/ProtectedLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -220,6 +221,7 @@ function ScannerPage() {
       localStorage.setItem(OFFLINE_KEY, JSON.stringify(offline));
       setPendingSync(offline.length);
       flash("success");
+      trackEvent("ticket_scan", { scanner: "organizer", mode: "offline" });
       toast.success(`Entrée validée (hors-ligne) : ${cached.full_name}`);
       return;
     }
@@ -243,6 +245,7 @@ function ScannerPage() {
     const now = new Date().toISOString();
     await supabase.from("registrations").update({ status: "attended", attended_at: now }).eq("id", reg.id);
     flash("success");
+    trackEvent("ticket_scan", { scanner: "organizer", mode: "online", event_id: reg.event_id });
     toast.success(`✓ Entrée validée : ${name}`);
     if (cached) { cached.attended = true; cache[trimmed] = cached; localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); }
 

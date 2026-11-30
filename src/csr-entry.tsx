@@ -5,6 +5,7 @@ import { getRouter } from "./router";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { listenForNativeOAuth, postLoginTarget } from "@/lib/oauth";
+import { trackOAuthSignIn } from "@/lib/analytics";
 import "./styles.css";
 
 const router = getRouter();
@@ -17,6 +18,7 @@ const router = getRouter();
 listenForNativeOAuth(
   async () => {
     const { data } = await supabase.auth.getUser();
+    if (data.user) trackOAuthSignIn(data.user);
     toast.success("Bienvenue !");
     router.navigate({ to: (data.user ? await postLoginTarget(data.user.id) : "/events") as any });
   },

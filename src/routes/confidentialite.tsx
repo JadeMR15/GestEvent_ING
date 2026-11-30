@@ -24,6 +24,7 @@ const TRAITEMENTS: [string, string, string, string][] = [
   ["Espace école et messagerie", "Membres, décisions de validation, messages école-association", "Exécution du contrat avec l'école", "Durée du contrat avec l'école ; messages : 3 ans"],
   ["Modération et sécurité", "Blocages et leur motif, changements de rôle, journaux de connexion", "Intérêt légitime", "Journaux : 1 an ; blocages : durée du blocage + 1 an"],
   ["Support", "Coordonnées, contenu des échanges", "Intérêt légitime", "3 ans après le dernier contact"],
+  ["Mesure d'audience (Google Analytics)", "Pages vues, actions clés (inscription, création d'événement, réservation, scan), identifiant aléatoire du navigateur, type d'appareil, ville approximative", "Consentement (bandeau cookies), retirable à tout moment", "Cookies : 13 mois maximum ; données dans Google Analytics : 14 mois maximum ; choix redemandé tous les 6 mois"],
 ];
 
 const SOUS_TRAITANTS: [string, string, string][] = [
@@ -33,6 +34,7 @@ const SOUS_TRAITANTS: [string, string, string][] = [
   ["Google, Apple", "Connexion avec un compte Google ou Apple (si tu la choisis)", "Responsables indépendants, selon leurs propres politiques"],
   ["OpenStreetMap", "Fonds de la carte des événements", "Ton adresse IP est transmise au serveur de cartes quand la carte s'affiche"],
   ["YouTube, Vimeo", "Vidéos ajoutées par les organisateurs", "Responsables indépendants, selon leurs propres politiques"],
+  ["Google (Google Analytics 4)", "Mesure d'audience, uniquement si tu l'acceptes", "Certifié Data Privacy Framework ; publicité et ciblage désactivés ; aucun nom, email ni téléphone transmis"],
 ];
 
 function ConfidentialitePage() {
@@ -154,8 +156,11 @@ function ConfidentialitePage() {
 
       <LegalSection title="Cookies">
         <p>
-          Plav' n'utilise que des cookies et un stockage local indispensables au fonctionnement : rester connecté(e),
-          garder ta réservation en cours, sécurité. Ils ne demandent pas ton accord. Aucun outil publicitaire n'est utilisé.
+          Plav' utilise des cookies et un stockage local indispensables au fonctionnement (rester connecté(e), garder ta
+          réservation en cours, sécurité), qui ne demandent pas ton accord. Avec ton accord seulement, Google Analytics
+          mesure l'audience (cookies <code>_ga</code>, 13 mois maximum). Aucun outil publicitaire n'est utilisé. Tu peux
+          changer d'avis à tout moment avec « Gérer mes cookies » en bas de page. Détails dans la{" "}
+          <Link to="/cookies" className="underline">politique de cookies</Link>.
           Les vidéos YouTube ou Vimeo ajoutées par les organisateurs et la carte peuvent contacter leurs serveurs quand elles
           s'affichent.
         </p>

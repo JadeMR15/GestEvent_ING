@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, useRef, useEffect } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { trackEvent } from "@/lib/analytics";
 import { compressPhoto } from "@/lib/image-encode";
 import { db, schoolErrorMessage } from "@/lib/schools";
 import { useAuth } from "@/hooks/useAuth";
@@ -234,6 +235,14 @@ function CreateEventPage() {
       toast.error(friendly.startsWith("Une erreur") ? error.message : friendly);
       return;
     }
+
+    // GA4 : création d'un événement (pas de titre ni de lieu, seulement des infos statistiques).
+    trackEvent("create_event", {
+      event_id: data.id,
+      event_status: parsed.data.status,
+      price_type: minPrice > 0 ? "paid" : "free",
+      ticket_types: tickets.length,
+    });
 
     // Mémoriser école/association dans le profil et localStorage (saisie libre, compte non rattaché)
     if (!linked) localStorage.setItem("ge_organizer_identity", JSON.stringify({ school: parsed.data.school, association: parsed.data.association }));
