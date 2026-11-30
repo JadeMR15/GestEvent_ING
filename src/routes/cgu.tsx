@@ -14,7 +14,7 @@ function CguPage() {
   return (
     <PublicPage
       title="Conditions générales d'utilisation"
-      updated="24 novembre 2026"
+      updated="30 novembre 2026"
       intro={<p>En créant un compte sur Plav', tu acceptes ces conditions. Elles sont écrites simplement : lis-les, ça prend cinq minutes.</p>}
     >
       <LegalSection title="1. Le service">
@@ -30,7 +30,7 @@ function CguPage() {
         <ul className="list-disc space-y-1 pl-5">
           <li>Les informations que tu donnes doivent être exactes ; ton compte est personnel, ne le prête pas.</li>
           <li>Garde ton mot de passe secret. Si tu penses qu'il a été découvert, change-le et préviens-nous.</li>
-          <li>Certains événements sont réservés aux étudiants vérifiés : la vérification se fait par email d'école ou par justificatif.</li>
+          <li>Certains événements sont réservés aux étudiants vérifiés : la vérification se fait par email d'école.</li>
           <li>Tu peux supprimer ton compte à tout moment depuis tes paramètres.</li>
         </ul>
       </LegalSection>
@@ -49,7 +49,7 @@ function CguPage() {
         <ul className="list-disc space-y-1 pl-5">
           <li>publier des contenus illégaux, haineux, discriminants, violents ou portant atteinte à la vie privée d'autrui ;</li>
           <li>usurper l'identité d'une personne, d'une école ou d'une association ;</li>
-          <li>envoyer un faux justificatif ou contourner la vérification étudiante ;</li>
+          <li>utiliser l'adresse d'école d'une autre personne ou contourner la vérification étudiante ;</li>
           <li>revendre des billets, les dupliquer ou tenter d'entrer avec le billet d'un autre ;</li>
           <li>perturber le service (robots, collecte automatisée, tentative d'accès aux données d'autres utilisateurs).</li>
         </ul>
