@@ -30,6 +30,8 @@ export type EventMosaicProps = {
   placeOf?: (e: Ev) => string;
   /** Affiche « X / ∞ » pour les événements sans capacité (page d'accueil). */
   showUnlimited?: boolean;
+  /** Masque l'étiquette « À la une » (pages 2 et suivantes de la pagination). */
+  hideFeaturedLabel?: boolean;
 };
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -60,7 +62,7 @@ function useLikesSettled(counts: Record<string, number>, hasEvents: boolean) {
   return settled;
 }
 
-export function EventMosaic({ events, likes, renderBadges, renderTags, placeOf, showUnlimited = false }: EventMosaicProps) {
+export function EventMosaic({ events, likes, renderBadges, renderTags, placeOf, showUnlimited = false, hideFeaturedLabel = false }: EventMosaicProps) {
   const reduced = usePrefersReducedMotion();
   const settled = useLikesSettled(likes.counts, events.length > 0);
   const countsRef = useRef(likes.counts);
@@ -142,6 +144,7 @@ export function EventMosaic({ events, likes, renderBadges, renderTags, placeOf, 
       size={size}
       index={i}
       featured={e.id === layout.featured?.id}
+      hideFeaturedLabel={hideFeaturedLabel}
       likes={likes}
       renderBadges={renderBadges}
       renderTags={renderTags}
@@ -176,9 +179,9 @@ export function EventMosaic({ events, likes, renderBadges, renderTags, placeOf, 
 }
 
 function PosterCard({
-  e, size, index, featured, likes, renderBadges, renderTags, placeOf, showUnlimited, nodeRef,
+  e, size, index, featured, hideFeaturedLabel, likes, renderBadges, renderTags, placeOf, showUnlimited, nodeRef,
 }: {
-  e: Ev; size: Size; index: number; featured: boolean; likes: Likes;
+  e: Ev; size: Size; index: number; featured: boolean; hideFeaturedLabel?: boolean; likes: Likes;
   renderBadges?: (e: Ev) => ReactNode; renderTags?: (e: Ev) => ReactNode; placeOf?: (e: Ev) => string;
   showUnlimited: boolean; nodeRef?: (el: HTMLElement | null) => void;
 }) {
@@ -213,7 +216,7 @@ function PosterCard({
             <span className="mz-date-day">{format(d, "d")}</span>
             <span className="mz-date-month">{format(d, "MMM", { locale: fr }).replace(".", "")}</span>
           </div>
-          {featured && <span className="mz-une">À la une</span>}
+          {featured && !hideFeaturedLabel && <span className="mz-une">À la une</span>}
         </div>
 
         {/* Badges existants + prix */}

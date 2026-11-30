@@ -27,6 +27,7 @@ import { DanceScene } from "@/components/mascot/DanceScene";
 import { RevealTitle } from "@/components/mascot/RevealTitle";
 import { Plongeoir } from "@/components/mascot/Plongeoir";
 import { EventMosaic, EventMosaicSkeleton } from "@/components/events/EventMosaic";
+import { EventPagination, usePagedEvents } from "@/components/events/EventPagination";
 import { FilterCapsule, useStuck, type DateFilter, type PriceFilter, type StatusFilter } from "@/components/events/FilterCapsule";
 import { LandingSky } from "@/components/landing/LandingSky";
 import "@/components/landing/landing.css";
@@ -661,11 +662,16 @@ function StackedHowItWorks() {
   );
 }
 
-function EventGrid({ events }: { events: any[]; muted?: boolean; user: any }) {
+function EventGrid({ events: allEvents }: { events: any[]; muted?: boolean; user: any }) {
+  // Pagination : 12 événements par page, retour à la page 1 quand la recherche ou les filtres changent.
+  const { page, pageCount, pageItems: events, setPage } = usePagedEvents(allEvents);
+  const topRef = useRef<HTMLDivElement>(null);
   const likes = useLikes(useMemo(() => events.map((e) => e.id), [events]));
   return (
+    <div ref={topRef}>
     <EventMosaic
       events={events}
+      hideFeaturedLabel={page > 1}
       likes={likes}
       showUnlimited
       placeOf={(e) => e.location || "En ligne"}
@@ -683,5 +689,7 @@ function EventGrid({ events }: { events: any[]; muted?: boolean; user: any }) {
         );
       }}
     />
+    <EventPagination page={page} pageCount={pageCount} onChange={setPage} scrollTarget={topRef} />
+    </div>
   );
 }
