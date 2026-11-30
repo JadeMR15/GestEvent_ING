@@ -4,9 +4,10 @@ import "./login-cocotte.css";
 
 /**
  * Page de connexion (ESSAI design-tests) : Cocotte invite à se connecter, puis à s'inscrire.
- * - Ordinateur (≥ 900 px) : une Cocotte à gauche de la carte (« Connecte-toi ! »), puis une à
- *   droite, tournée vers la carte (« Ou inscris-toi ! »). Chacune saute depuis le bas, fait coucou
- *   ~2,5 s avec sa bulle, puis repart (petit saut vers le bas + fondu).
+ * - Ordinateur (≥ 900 px) : une grande Cocotte (échelle du scanner) à gauche de la carte
+ *   (« Connecte-toi ! »), puis une à droite, tournée vers la carte (« Ou inscris-toi ! ») ;
+ *   un tiers du corps passe derrière la carte. Chacune saute depuis le bas, fait coucou
+ *   ~2,5 s avec sa bulle (style de la bulle du scanner), puis repart (petit saut vers le bas + fondu).
  * - Écrans étroits : une seule petite Cocotte au-dessus de la carte, dans un espace réservé
  *   (la carte ne bouge pas), dont la bulle change de texte.
  * - Une seule fois par chargement ; rien avec prefers-reduced-motion.
