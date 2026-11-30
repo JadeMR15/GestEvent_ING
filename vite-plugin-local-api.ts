@@ -1,5 +1,5 @@
 // En développement uniquement : fait tourner les fonctions du dossier api/ (comme Vercel en ligne)
-// pour que "npm run dev" puisse appeler /api/verify-student.
+// pour que "npm run dev" puisse appeler les routes /api/… (ex. /api/event-page).
 import { loadEnv, runnerImport, type Plugin } from "vite";
 import path from "node:path";
 

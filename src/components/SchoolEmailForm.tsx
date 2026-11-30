@@ -127,7 +127,7 @@ export function SchoolEmailForm() {
           {cls && KIND_HINT[cls.kind] && (
             <p className={`text-sm ${cls.kind === "public" || cls.kind === "invalid" ? "text-red-600" : "text-bordeaux-600"}`}>
               {KIND_HINT[cls.kind]}
-              {cls.kind === "unknown" && " En attendant, tu peux utiliser le justificatif."}
+              {cls.kind === "unknown" && " Tu peux demander son ajout : tu recevras un lien dès qu'elle est acceptée."}
             </p>
           )}
           <p className="text-xs text-muted-foreground">
@@ -148,7 +148,7 @@ export function SchoolEmailForm() {
         <div className="flex items-start gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-800">
           <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
-            <strong>{lastRejected.domain}</strong> n'a pas été ajouté{lastRejected.admin_note ? ` : ${lastRejected.admin_note}` : "."} Utilise le justificatif.
+            <strong>{lastRejected.domain}</strong> n'a pas été ajouté{lastRejected.admin_note ? ` : ${lastRejected.admin_note}` : "."} Écris-nous pour trouver une solution.
           </span>
         </div>
       )}

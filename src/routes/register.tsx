@@ -264,8 +264,8 @@ function RegisterPage() {
                   <Label htmlFor="isStudent" className="cursor-pointer">Je suis étudiant(e)</Label>
                   <p className="text-xs text-muted-foreground">
                     {isStudent
-                      ? "Un justificatif te sera demandé : il donne accès aux événements réservés à ton école."
-                      : "Pas de justificatif : tu peux t'inscrire aux événements ouverts à tous."}
+                      ? "Tu confirmeras ton email d'école : il donne accès aux événements réservés à ton école."
+                      : "Pas de vérification : tu peux t'inscrire aux événements ouverts à tous."}
                   </p>
                 </div>
                 <Switch id="isStudent" checked={isStudent} onCheckedChange={setIsStudent} />
