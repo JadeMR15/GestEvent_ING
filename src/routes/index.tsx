@@ -390,7 +390,7 @@ function Landing() {
                 <Mail className="h-4 w-4" /><span>{CONTACT_EMAIL}</span>
               </a>
               <div className="flex items-center gap-3">
-                <a href="https://instagram.com/plav_app" target="_blank" rel="noopener noreferrer" className="text-encre hover:text-bordeaux-800 transition-colors" aria-label="Instagram">
+                <a href="https://instagram.com/plav.events" target="_blank" rel="noopener noreferrer" className="text-encre hover:text-bordeaux-800 transition-colors" aria-label="Instagram">
                   <Instagram className="h-5 w-5" />
                 </a>
                 <a href="https://facebook.com/plav.app" target="_blank" rel="noopener noreferrer" className="text-encre hover:text-bordeaux-800 transition-colors" aria-label="Facebook">
