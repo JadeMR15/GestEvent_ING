@@ -10,16 +10,43 @@
 }
 .lc-ck { width: 100%; height: auto; }
 
-/* ── Ordinateur : à gauche / à droite de la carte, centrée verticalement, 48 px d'écart ── */
+/* Retournement de la Cocotte de droite : sur son propre élément, jamais animé */
+.lc-flip.is-flipped { transform: scaleX(-1); }
+
+/* Respiration propre à la connexion : une seule animation continue, simple « gonflement »
+   centré sur le corps (pas de rotation), qui ne redémarre pas quand la pose change
+   (coucou ↔ repos). Repère fixe (view-box) : le bras qui bouge ne déplace pas son centre. */
+.lc-ck.ck .ck-sway {
+  animation: lcBreathe 1.6s ease-in-out infinite alternate;
+  transform-box: view-box;
+  transform-origin: 960px 540px;
+}
+@keyframes lcBreathe { from { transform: none; } to { transform: scale(1.02); } }
+
+/* ── Ordinateur : grande Cocotte (échelle du scanner) contre un bord de l'écran ──
+   Calque fixe de la taille de l'écran, qui coupe ce qui dépasse (pas de défilement horizontal).
+   Repères du dessin (Cocotte.tsx), en fraction de la largeur --lc-w de l'image :
+   corps de 0,155 à 0,921 (0,765 de large), centre du corps à 0,538, haut du corps à 0,118 ;
+   la main levée (coucou) atteint le bord droit de l'image.
+   Un quart du corps reste hors de l'écran → l'image commence à -0,347 × --lc-w ;
+   son bord intérieur est alors à 0,653 × --lc-w du bord de l'écran. */
+.lc-side {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
 .lc-l, .lc-r {
-  /* ~220 px de haut ; plus petite si la place manque sur les côtés (jamais sur la carte) */
-  --lc-w: min(200px, calc((100vw - 448px) / 2 - 64px));
+  /* 540 px (corps ~410 px) ; plus petite si l'espace entre l'écran et la carte (448 px) manque,
+     en gardant ~32 px avant la carte ; et assez petite pour que la bulle tienne en hauteur */
+  --lc-w: min(540px, calc(((100vw - 448px) / 2 - 32px) / 0.653), calc((100vh - 100px) / 1.1));
   width: var(--lc-w);
   top: 50%;
   margin-top: calc(var(--lc-w) * -0.55);
 }
-.lc-l { right: calc(100% + 48px); }
-.lc-r { left: calc(100% + 48px); }
+.lc-l { left: calc(var(--lc-w) * -0.347); }
+.lc-r { right: calc(var(--lc-w) * -0.347); }
 
 /* ── Écrans étroits : place réservée au-dessus de la carte, Cocotte ~100 px + bulle à côté ── */
 .lc-top-space { display: none; }
@@ -37,6 +64,32 @@
 .lc-jump { transform-origin: 50% 100%; }
 .lc-spot.is-in .lc-jump { animation: lcIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 .lc-spot.is-out .lc-jump { animation: lcOut 0.5s cubic-bezier(0.4, 0, 0.6, 1) both; }
+/* Ordinateur : entre par son bord d'écran (petit bond vertical, sans dépasser vers la carte),
+   repart par le même bord */
+.lc-l.is-in .lc-jump { animation-name: lcInL; }
+.lc-r.is-in .lc-jump { animation-name: lcInR; }
+.lc-l.is-out .lc-jump { animation-name: lcOutL; }
+.lc-r.is-out .lc-jump { animation-name: lcOutR; }
+@keyframes lcInL {
+  0%   { transform: translateX(-75%); }
+  60%  { transform: translateY(-6%); }
+  100% { transform: none; }
+}
+@keyframes lcInR {
+  0%   { transform: translateX(75%); }
+  60%  { transform: translateY(-6%); }
+  100% { transform: none; }
+}
+@keyframes lcOutL {
+  0%   { transform: none; }
+  30%  { transform: translateY(-4%); }
+  100% { transform: translateX(-80%); }
+}
+@keyframes lcOutR {
+  0%   { transform: none; }
+  30%  { transform: translateY(-4%); }
+  100% { transform: translateX(80%); }
+}
 /* Au-dessus de la carte : elle surgit sur place (sans descendre sur la carte) */
 .lc-t.is-in .lc-jump { animation-name: lcPop; }
 .lc-t.is-out .lc-jump { animation-name: lcDrop; }
@@ -61,49 +114,67 @@
   100% { opacity: 0; transform: translateY(40%) scale(0.9); }
 }
 
-/* ── Bulle : blanche, arrondi 16 px, pointe vers Cocotte, Fredoka ~22 px bordeaux 600 ── */
+/* ── Bulle : même style que celle du scanner (.db-bubble + .db-bubble--cocotte) ──
+   bordeaux, contour jaune 3 px, texte blanc semi-gras, arrondi 24 px, pointe carrée tournée. */
 .lc-bubble {
   position: absolute;
-  left: 50%;
-  bottom: calc(100% + 14px);
   white-space: nowrap;
-  padding: 10px 18px;
-  border-radius: 16px;
-  background: var(--neutre-blanc);
-  box-shadow: var(--ombre-carte);
-  font: 600 22px/1.2 var(--font-accent);
-  color: var(--bordeaux-600);
+  padding: 14px 20px;
+  border-radius: 24px;
+  background: var(--bordeaux-600);
+  border: 3px solid var(--jaune-300);
+  box-shadow: 0 14px 34px rgba(66, 17, 30, 0.28);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.375;
+  color: var(--neutre-blanc);
   opacity: 0;
-  transform: translateX(-50%) translateY(6px) scale(0.85);
-  transform-origin: 50% 100%;
+  transform: translateY(6px) scale(0.85);
   transition: opacity 0.2s ease-out, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
+.lc-bubble.is-on { opacity: 1; transform: none; }
 .lc-bubble::after {
   content: "";
   position: absolute;
-  left: 50%;
-  top: 100%;
-  margin-left: -8px;
-  border: 8px solid transparent;
-  border-top-color: var(--neutre-blanc);
+  width: 20px;
+  height: 20px;
+  background: inherit;
+  transform: rotate(45deg);
 }
-.lc-bubble.is-on { opacity: 1; transform: translateX(-50%); }
 
-/* Écrans étroits : la bulle est à droite de Cocotte, pointe vers la gauche */
+/* Ordinateur : bulle au-dessus de la tête, à 12 px du bord de l'écran, pointe vers le bas sur la tête */
+.lc-l .lc-bubble, .lc-r .lc-bubble {
+  bottom: calc(100% - var(--lc-w) * 0.118 + 22px);
+}
+.lc-l .lc-bubble { left: calc(var(--lc-w) * 0.347 + 12px); transform-origin: 0% 100%; }
+.lc-r .lc-bubble { right: calc(var(--lc-w) * 0.347 + 12px); transform-origin: 100% 100%; }
+.lc-l .lc-bubble::after, .lc-r .lc-bubble::after {
+  bottom: -11px;
+  border-right: 3px solid var(--jaune-300);
+  border-bottom: 3px solid var(--jaune-300);
+  border-radius: 0 0 4px 0;
+}
+/* Tête à 0,191 × --lc-w du bord de l'écran */
+.lc-l .lc-bubble::after { left: max(14px, calc(var(--lc-w) * 0.191 - 25px)); }
+.lc-r .lc-bubble::after { right: max(14px, calc(var(--lc-w) * 0.191 - 25px)); }
+
+/* Écrans étroits : la bulle est à droite de Cocotte, pointe vers la gauche (valeurs mobiles du scanner) */
 .lc-t .lc-bubble {
   left: calc(100% + 14px);
   bottom: 50%;
+  padding: 10px 14px;
+  font-size: 14px;
   transform: translateY(50%) translateX(-6px) scale(0.85);
   transform-origin: 0% 50%;
 }
 .lc-t .lc-bubble.is-on { transform: translateY(50%); }
 .lc-t .lc-bubble::after {
-  left: auto;
-  right: 100%;
+  left: -11px;
   top: 50%;
-  margin: -8px 0 0;
-  border-top-color: transparent;
-  border-right-color: var(--neutre-blanc);
+  margin-top: -10px;
+  border-bottom: 3px solid var(--jaune-300);
+  border-left: 3px solid var(--jaune-300);
+  border-radius: 0 0 0 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {

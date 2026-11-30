@@ -4,9 +4,11 @@ import "./login-cocotte.css";
 
 /**
  * Page de connexion (ESSAI design-tests) : Cocotte invite à se connecter, puis à s'inscrire.
- * - Ordinateur (≥ 900 px) : une Cocotte à gauche de la carte (« Connecte-toi ! »), puis une à
- *   droite, tournée vers la carte (« Ou inscris-toi ! »). Chacune saute depuis le bas, fait coucou
- *   ~2,5 s avec sa bulle, puis repart (petit saut vers le bas + fondu).
+ * - Ordinateur (≥ 900 px) : une grande Cocotte (échelle du scanner) contre le bord gauche de
+ *   l'écran (« Connecte-toi ! »), puis une contre le bord droit, tournée vers la carte
+ *   (« Ou inscris-toi ! »). Chacune entre par son bord d'écran, s'arrête avec ~1/4 du corps
+ *   hors de l'écran, fait coucou ~2,5 s avec sa bulle (style du scanner), puis repart par son bord.
+ *   Elles restent entre le bord de l'écran et la carte, sans jamais la toucher.
  * - Écrans étroits : une seule petite Cocotte au-dessus de la carte, dans un espace réservé
  *   (la carte ne bouge pas), dont la bulle change de texte.
  * - Une seule fois par chargement ; rien avec prefers-reduced-motion.
@@ -67,8 +69,12 @@ export function LoginCocotte() {
     slot.phase === "hidden" ? null : (
       <div className={`lc-spot lc-${side} is-${slot.phase}`}>
         <div className={`lc-bubble ${slot.bubble ? "is-on" : ""}`}>{slot.text}</div>
+        {/* Un rôle par élément : lc-spot = position et taille, lc-jump = entrée et sortie,
+            lc-flip = retournement (Cocotte de droite), Cocotte = ses états (coucou, respiration) */}
         <div className="lc-jump">
-          <Cocotte state={slot.pose} flip={side === "r"} className="lc-ck" />
+          <div className={`lc-flip ${side === "r" ? "is-flipped" : ""}`}>
+            <Cocotte state={slot.pose} className="lc-ck" />
+          </div>
         </div>
       </div>
     );
@@ -78,7 +84,7 @@ export function LoginCocotte() {
       {/* Écrans étroits : place réservée au-dessus de la carte (présente dès le rendu serveur) */}
       <div className="lc-top-space" aria-hidden="true">{mode === "top" && one(left, "t")}</div>
       {mode === "side" && (
-        <div aria-hidden="true">
+        <div className="lc-side" aria-hidden="true">
           {one(left, "l")}
           {one(right, "r")}
         </div>
