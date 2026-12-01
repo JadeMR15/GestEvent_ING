@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Cocotte, type CocotteState } from "@/components/mascot/Cocotte";
 import "./demo-notice.css";
 
@@ -11,6 +11,22 @@ import "./demo-notice.css";
  */
 
 const SEEN_KEY = "plav-demo-notice-seen";
+/** Position de la pastille choisie par la personne (glisser-déposer), gardée entre les visites. */
+const POS_KEY = "plav-demo-pill-pos";
+/** En dessous de ce déplacement (px), c'est un clic, pas un glisser. */
+const DRAG_THRESHOLD = 6;
+const EDGE = 8;
+
+type Pos = { x: number; y: number };
+
+function clampPos(p: Pos, el: HTMLElement | null): Pos {
+  const w = el?.offsetWidth ?? 0;
+  const h = el?.offsetHeight ?? 0;
+  return {
+    x: Math.min(Math.max(EDGE, p.x), Math.max(EDGE, window.innerWidth - w - EDGE)),
+    y: Math.min(Math.max(EDGE, p.y), Math.max(EDGE, window.innerHeight - h - EDGE)),
+  };
+}
 /** Durée de l'intro Plav' (PlavIntro) : l'avertissement arrive juste après. */
 const AFTER_INTRO_MS = 3000;
 const AFTER_INTRO_REDUCED_MS = 950;
@@ -22,6 +38,55 @@ export function DemoNotice() {
   const descId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
+  const pillRef = useRef<HTMLButtonElement>(null);
+  const [pos, setPos] = useState<Pos | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const drag = useRef<{ startX: number; startY: number; originX: number; originY: number; moved: boolean } | null>(null);
+  const justDragged = useRef(false);
+  const lastPos = useRef<Pos | null>(null);
+
+  // Position mémorisée, recalée si la fenêtre a changé de taille.
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(POS_KEY);
+      if (raw) {
+        const p = JSON.parse(raw) as Pos;
+        if (Number.isFinite(p.x) && Number.isFinite(p.y)) setPos(clampPos(p, pillRef.current));
+      }
+    } catch { /* ignoré */ }
+    const onResize = () => setPos((p) => (p ? clampPos(p, pillRef.current) : p));
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  function onPointerDown(e: ReactPointerEvent<HTMLButtonElement>) {
+    if (e.button !== 0) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    drag.current = { startX: e.clientX, startY: e.clientY, originX: r.left, originY: r.top, moved: false };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+
+  function onPointerMove(e: ReactPointerEvent<HTMLButtonElement>) {
+    const d = drag.current;
+    if (!d) return;
+    const dx = e.clientX - d.startX;
+    const dy = e.clientY - d.startY;
+    if (!d.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+    if (!d.moved) { d.moved = true; setDragging(true); }
+    const next = clampPos({ x: d.originX + dx, y: d.originY + dy }, pillRef.current);
+    lastPos.current = next;
+    setPos(next);
+  }
+
+  function onPointerUp(e: ReactPointerEvent<HTMLButtonElement>) {
+    const d = drag.current;
+    drag.current = null;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+    if (!d?.moved) return;
+    setDragging(false);
+    justDragged.current = true; // le clic qui suit le glisser ne doit pas ouvrir l'avertissement
+    try { if (lastPos.current) window.localStorage.setItem(POS_KEY, JSON.stringify(lastPos.current)); } catch { /* ignoré */ }
+  }
 
   // Première arrivée de la visite : on ouvre après l'intro.
   useEffect(() => {
@@ -51,6 +116,7 @@ export function DemoNotice() {
   }
 
   function reopen() {
+    if (justDragged.current) { justDragged.current = false; return; }
     returnFocus.current = document.activeElement as HTMLElement | null;
     setOpen(true);
   }
@@ -58,7 +124,18 @@ export function DemoNotice() {
   return (
     <>
       {/* Pastille permanente, sur toutes les pages */}
-      <button type="button" onClick={reopen} className="dn-pill" aria-label="Site de démonstration : tous les événements sont fictifs, ne t'inscris pas. Afficher l'avertissement.">
+      <button
+        ref={pillRef}
+        type="button"
+        onClick={reopen}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        className={`dn-pill${dragging ? " is-dragging" : ""}`}
+        style={pos ? { left: pos.x, top: pos.y, right: "auto", bottom: "auto" } : undefined}
+        title="Tu peux la faire glisser où tu veux"
+        aria-label="Site de démonstration : tous les événements sont fictifs, ne t'inscris pas. Afficher l'avertissement.">
         <span className="dn-pill-cocotte" aria-hidden="true"><Cocotte state="repos" /></span>
         <span className="dn-pill-text">
           <strong>Démo</strong>
