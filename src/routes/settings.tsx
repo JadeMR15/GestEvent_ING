@@ -21,6 +21,8 @@ import { NotificationSettingsCard } from "@/components/NotificationSettingsCard"
 import { ImageCropDialog } from "@/components/ImageCropDialog";
 import { RoleAvatar } from "@/components/RoleAvatar";
 import { MyDataCard } from "@/components/MyDataCard";
+import { LegalLinksCard } from "@/components/LegalLinksCard";
+import { Capacitor } from "@capacitor/core";
 import { MySchoolBadge } from "@/components/SchoolBadge";
 import { imageExt } from "@/lib/image-encode";
 
@@ -417,6 +419,8 @@ function SettingsPage() {
         </CardContent>
       </Card>
       <MyDataCard />
+      {/* App mobile : pas de pied de page, les liens légaux sont ici */}
+      {Capacitor.isNativePlatform() && <LegalLinksCard />}
     </div>
   );
 }
