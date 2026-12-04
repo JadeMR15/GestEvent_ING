@@ -14,7 +14,11 @@ import { Loader2, Calendar, Ticket, ChevronLeft } from "lucide-react";
 import { toast } from "sonner";
 import { OAuthButtons } from "@/components/OAuthButtons";
 import { Switch } from "@/components/ui/switch";
-import { emailMatchesDomains, fetchActiveSchools, fetchSchoolAssociations, type Association, type School } from "@/lib/schools";
+import {
+  emailMatchesDomains, fetchActiveSchools, fetchSchoolAssociations, fetchSchoolCampuses,
+  type Association, type Campus, type School,
+} from "@/lib/schools";
+import { CampusMultiPicker, CampusSelect } from "@/components/CampusPicker";
 
 const OTHER_SCHOOL = "__other__";
 const NEW_ASSOCIATION = "__new__";
@@ -81,6 +85,9 @@ function RegisterPage() {
   const [schoolId, setSchoolId]       = useState("");
   const [associations, setAssociations] = useState<Association[]>([]);
   const [associationId, setAssociationId] = useState("");
+  const [campuses, setCampuses]       = useState<Campus[]>([]);
+  const [campusId, setCampusId]       = useState("");
+  const [associationCampusIds, setAssociationCampusIds] = useState<string[]>([]);
   const [password, setPassword]       = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
   const [website, setWebsite]         = useState(""); // piège à robots, invisible pour les humains
@@ -109,6 +116,21 @@ function RegisterPage() {
     fetchSchoolAssociations(selectedSchool.id).then(setAssociations);
   }, [selectedSchool, role]);
 
+  // Campus de l'école choisie (étudiant : son campus ; nouvelle association : ses campus).
+  useEffect(() => {
+    setCampusId("");
+    setAssociationCampusIds([]);
+    if (!selectedSchool) { setCampuses([]); return; }
+    fetchSchoolCampuses(selectedSchool.id).then((list) => {
+      setCampuses(list);
+      if (list.length === 1) { setCampusId(list[0].id); setAssociationCampusIds([list[0].id]); }
+    });
+  }, [selectedSchool]);
+
+  const newAssociationChosen = role === "organizer" && !!selectedSchool && associationId === NEW_ASSOCIATION;
+  const askStudentCampus = role === "participant" && isStudent && !!selectedSchool && campuses.length > 0;
+  const askAssociationCampuses = newAssociationChosen && campuses.length > 0;
+
   async function handleSubmit(e: { preventDefault(): void }) {
     e.preventDefault();
     if (loading) return;
@@ -119,6 +141,8 @@ function RegisterPage() {
       ? associations.find((a) => a.id === associationId) ?? null
       : null;
     if (role === "organizer" && listedSchool && !associationId) { toast.error("Choisis ton association."); return; }
+    if (askStudentCampus && !campusId) { toast.error("Choisis ton campus."); return; }
+    if (askAssociationCampuses && associationCampusIds.length === 0) { toast.error("Choisis au moins un campus pour ton association."); return; }
     if (!acceptCgu) { toast.error("Accepte les conditions d'utilisation pour créer ton compte."); return; }
     const parsed = schema.safeParse({
       // Genre facultatif (RGPD : minimisation) : « non renseigné » s'il n'est pas choisi.
@@ -148,6 +172,8 @@ function RegisterPage() {
           gender:      parsed.data.gender,
           school:      parsed.data.school,
           association: parsed.data.association ?? "",
+          campus_id:   askStudentCampus ? campusId : "",
+          association_campus_ids: askAssociationCampuses ? associationCampusIds.join(",") : "",
         },
       },
     });
@@ -300,6 +326,14 @@ function RegisterPage() {
               </div>
             )}
 
+            {askStudentCampus && (
+              <div className="space-y-2">
+                <Label>Campus *</Label>
+                <CampusSelect campuses={campuses} value={campusId} onChange={setCampusId} />
+                <p className="text-xs text-muted-foreground">Tu pourras en changer plus tard dans tes paramètres.</p>
+              </div>
+            )}
+
             {role === "organizer" && (
               <div className="space-y-2">
                 <Label htmlFor="association">Association *</Label>
@@ -318,6 +352,14 @@ function RegisterPage() {
                 {selectedSchool && associationId === NEW_ASSOCIATION && (
                   <p className="text-xs text-muted-foreground">L'école validera la nouvelle association avant ton premier événement.</p>
                 )}
+              </div>
+            )}
+
+            {askAssociationCampuses && (
+              <div className="space-y-2">
+                <Label>Campus de l'association *</Label>
+                <CampusMultiPicker campuses={campuses} value={associationCampusIds} onChange={setAssociationCampusIds} />
+                <p className="text-xs text-muted-foreground">Un ou plusieurs campus où ton association est présente.</p>
               </div>
             )}
 

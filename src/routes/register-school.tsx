@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Building2, ChevronLeft, Loader2 } from "lucide-react";
+import { Building2, ChevronLeft, Loader2, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import { emailMatchesDomains, parseDomains } from "@/lib/schools";
 
@@ -29,10 +29,14 @@ const schema = z.object({
   passwordConfirm: z.string(),
 }).refine((d) => d.password === d.passwordConfirm, { message: "Les mots de passe ne correspondent pas" });
 
+const MAX_CAMPUSES = 30;
+const CAMPUS_EXAMPLES = ["Paris", "Lille", "Bordeaux", "Lyon"];
+
 function RegisterSchoolPage() {
   const navigate = useNavigate();
   const [schoolName, setSchoolName] = useState("");
   const [domainsInput, setDomainsInput] = useState("");
+  const [campuses, setCampuses] = useState<string[]>([""]);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -46,6 +50,11 @@ function RegisterSchoolPage() {
     if (website) { toast.success("Demande envoyée !"); return; }
     const parsed = schema.safeParse({ schoolName, fullName, email, password, passwordConfirm });
     if (!parsed.success) { toast.error(parsed.error.issues[0].message); return; }
+    const campusNames = campuses.map((c) => c.trim().slice(0, 80));
+    if (campusNames.some((c) => !c)) { toast.error("Indique le nom de chaque campus."); return; }
+    if (new Set(campusNames.map((c) => c.toLowerCase())).size !== campusNames.length) {
+      toast.error("Deux campus ont le même nom."); return;
+    }
     const { domains, error: domainError } = parseDomains(domainsInput);
     if (domainError) { toast.error(domainError); return; }
     if (!emailMatchesDomains(parsed.data.email, domains)) {
@@ -64,6 +73,7 @@ function RegisterSchoolPage() {
           full_name:      parsed.data.fullName,
           school_name:    parsed.data.schoolName,
           school_domains: domains.join(","),
+          school_campuses: JSON.stringify(campusNames),
         },
       },
     });
@@ -106,6 +116,42 @@ function RegisterSchoolPage() {
               <Input id="domains" placeholder="ecole.fr, etu.ecole.fr" value={domainsInput} onChange={(e) => setDomainsInput(e.target.value)} required />
               <p className="text-xs text-muted-foreground">
                 Les étudiants et organisateurs dont l'email est sur ces domaines seront rattachés automatiquement.
+              </p>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="campusCount">Nombre de campus *</Label>
+              <Input
+                id="campusCount"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={MAX_CAMPUSES}
+                value={campuses.length}
+                onChange={(e) => {
+                  const n = Math.min(MAX_CAMPUSES, Math.max(1, Number(e.target.value) || 1));
+                  setCampuses((prev) => prev.length >= n ? prev.slice(0, n) : [...prev, ...Array(n - prev.length).fill("")]);
+                }}
+                className="w-24"
+                required
+              />
+              <div className="space-y-2">
+                {campuses.map((c, i) => (
+                  <div key={i} className="relative">
+                    <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      aria-label={`Nom du campus ${i + 1}`}
+                      placeholder={campuses.length === 1 ? "Ville du campus (ex. Paris)" : `Campus ${i + 1} (ex. ${CAMPUS_EXAMPLES[i % CAMPUS_EXAMPLES.length]})`}
+                      className="pl-9"
+                      maxLength={80}
+                      value={c}
+                      onChange={(e) => setCampuses((prev) => prev.map((x, j) => (j === i ? e.target.value : x)))}
+                      required
+                    />
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Les étudiants et les associations choisiront leur campus. Vous pourrez en ajouter ou les renommer dans les réglages.
               </p>
             </div>
             <div className="space-y-2">

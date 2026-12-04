@@ -24,6 +24,13 @@ export interface Association {
   created_at?: string;
 }
 
+export interface Campus {
+  id: string;
+  school_id: string;
+  name: string;
+  position: number;
+}
+
 export interface SchoolMessage {
   id: string;
   school_id: string;
@@ -83,6 +90,41 @@ export async function fetchSchoolAssociations(schoolId: string): Promise<Associa
   return (data as Association[] | null) ?? [];
 }
 
+/** Campus d'une école (vide si l'école n'en a pas déclaré, ou si campus.sql n'est pas encore lancé). */
+export async function fetchSchoolCampuses(schoolId: string): Promise<Campus[]> {
+  const { data, error } = await db
+    .from("school_campuses")
+    .select("id, school_id, name, position")
+    .eq("school_id", schoolId)
+    .order("position")
+    .order("name");
+  if (error) return [];
+  return (data as Campus[] | null) ?? [];
+}
+
+/** Identifiants des campus où une association est présente. */
+export async function fetchAssociationCampusIds(associationId: string): Promise<string[]> {
+  const { data, error } = await db.from("association_campuses").select("campus_id").eq("association_id", associationId);
+  if (error) return [];
+  return ((data as { campus_id: string }[] | null) ?? []).map((r) => r.campus_id);
+}
+
+/** Remplace les campus d'une association par la liste donnée. */
+export async function saveAssociationCampuses(associationId: string, campusIds: string[]): Promise<{ error: { message: string } | null }> {
+  const current = await fetchAssociationCampusIds(associationId);
+  const toRemove = current.filter((id) => !campusIds.includes(id));
+  const toAdd = campusIds.filter((id) => !current.includes(id));
+  if (toRemove.length) {
+    const { error } = await db.from("association_campuses").delete().eq("association_id", associationId).in("campus_id", toRemove);
+    if (error) return { error };
+  }
+  if (toAdd.length) {
+    const { error } = await db.from("association_campuses").insert(toAdd.map((campus_id) => ({ association_id: associationId, campus_id })));
+    if (error) return { error };
+  }
+  return { error: null };
+}
+
 /** Traduit les erreurs levées par les fonctions SQL en message lisible. */
 export function schoolErrorMessage(message: string | undefined | null): string {
   const m = (message ?? "").toLowerCase();
@@ -94,6 +136,7 @@ export function schoolErrorMessage(message: string | undefined | null): string {
     ["association_required", "Choisis ton association dans Paramètres."],
     ["school_required", "Rattache-toi à ton école dans Paramètres."],
     ["association_not_found", "Association introuvable."],
+    ["campus_not_found", "Ce campus n'appartient pas à ton école."],
     ["school_not_found", "École introuvable ou pas encore validée."],
     ["school_email_domain_mismatch", "L'email doit être sur un des domaines déclarés pour l'école."],
     ["public_domain", "Les messageries grand public (gmail, outlook…) ne peuvent pas être des domaines d'école."],
