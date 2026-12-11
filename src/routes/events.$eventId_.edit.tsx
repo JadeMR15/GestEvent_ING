@@ -207,6 +207,29 @@ function EditEventPage() {
 
     setLoading(true);
 
+    // Tarifs retirés par l'organisateur : refus si des places y sont déjà prises
+    // (sinon les inscrits perdraient leur tarif et le compteur par tarif serait faux).
+    const keepIds = tickets.filter((t) => t.id).map((t) => t.id as string);
+    const { data: currentTypes, error: typesError } = await (supabase as any)
+      .from("ticket_types").select("id, name").eq("event_id", eventId);
+    if (typesError) { setLoading(false); toast.error("Erreur : " + typesError.message); return; }
+    const removedTypes: { id: string; name: string }[] = (currentTypes ?? []).filter((t: any) => !keepIds.includes(t.id));
+    if (removedTypes.length > 0) {
+      const { data: taken, error: takenError } = await (supabase as any)
+        .from("registrations").select("ticket_type_id")
+        .eq("event_id", eventId)
+        .in("ticket_type_id", removedTypes.map((t) => t.id))
+        .in("status", ["pending", "registered", "attended"])
+        .limit(1);
+      if (takenError) { setLoading(false); toast.error("Erreur : " + takenError.message); return; }
+      if (taken && taken.length > 0) {
+        const name = removedTypes.find((t) => t.id === taken[0].ticket_type_id)?.name;
+        setLoading(false);
+        toast.error(`Ce tarif${name ? ` « ${name} »` : ""} a déjà des inscrits, il ne peut pas être supprimé.`);
+        return;
+      }
+    }
+
     const totalCapacity = tickets.reduce((sum, t) => sum + (parseInt(t.capacity) || 0), 0);
     const minPrice = Math.min(...tickets.map((t) => parseFloat(t.price) || 0));
 
@@ -266,11 +289,20 @@ function EditEventPage() {
       if (coords) await (supabase as any).from("events").update({ latitude: coords.lat, longitude: coords.lon }).eq("id", eventId);
     }
 
-    // Replace ticket types
-    await (supabase as any).from("ticket_types").delete().eq("event_id", eventId);
-    await (supabase as any).from("ticket_types").insert(
-      tickets.map((t, i) => ({ event_id: eventId, name: t.name.trim(), description: t.description.trim(), price: parseFloat(t.price) || 0, capacity: parseInt(t.capacity) || 0, sort_order: i }))
-    );
+    // Tarifs : mise à jour sur place (les id ne changent pas, les inscrits gardent leur tarif),
+    // création des nouveaux, suppression des seuls tarifs retirés (vérifiés sans inscrits plus haut).
+    if (removedTypes.length > 0) {
+      const { error: delError } = await (supabase as any)
+        .from("ticket_types").delete().in("id", removedTypes.map((t) => t.id));
+      if (delError) { setLoading(false); toast.error("Erreur tarifs : " + delError.message); return; }
+    }
+    for (const [i, t] of tickets.entries()) {
+      const row = { event_id: eventId, name: t.name.trim(), description: t.description.trim(), price: parseFloat(t.price) || 0, capacity: parseInt(t.capacity) || 0, sort_order: i };
+      const { error: ticketError } = t.id
+        ? await (supabase as any).from("ticket_types").update(row).eq("id", t.id)
+        : await (supabase as any).from("ticket_types").insert(row);
+      if (ticketError) { setLoading(false); toast.error("Erreur tarifs : " + ticketError.message); return; }
+    }
 
     // Replace event_media
     await (supabase as any).from("event_media").delete().eq("event_id", eventId);
